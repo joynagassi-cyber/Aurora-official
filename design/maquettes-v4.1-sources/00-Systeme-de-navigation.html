@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<title>Aurora — Système de navigation</title>
+<script src="ad4fcd35-6c94-43d7-a9fc-bff96adab312"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("4577cc58-fef9-4b89-9ec2-4fca7f2afed8") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("00991310-d388-4af1-9496-12dd3296f61d") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("76c33045-348d-4c71-b3d3-f676de999490") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("7c3f0fa4-7eed-4829-9ee1-c1cbc93b4c34") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("22155f0d-0068-4ef2-9133-72c7c60797f9") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("592b8035-357c-4e2d-b43a-7452edcf0d95") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("4ed42a76-b9bd-4754-a32f-49d4b18f5e0d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("4577cc58-fef9-4b89-9ec2-4fca7f2afed8") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("00991310-d388-4af1-9496-12dd3296f61d") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("76c33045-348d-4c71-b3d3-f676de999490") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("7c3f0fa4-7eed-4829-9ee1-c1cbc93b4c34") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("22155f0d-0068-4ef2-9133-72c7c60797f9") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("592b8035-357c-4e2d-b43a-7452edcf0d95") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("4ed42a76-b9bd-4754-a32f-49d4b18f5e0d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("4577cc58-fef9-4b89-9ec2-4fca7f2afed8") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("00991310-d388-4af1-9496-12dd3296f61d") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("76c33045-348d-4c71-b3d3-f676de999490") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("7c3f0fa4-7eed-4829-9ee1-c1cbc93b4c34") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("22155f0d-0068-4ef2-9133-72c7c60797f9") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("592b8035-357c-4e2d-b43a-7452edcf0d95") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("4ed42a76-b9bd-4754-a32f-49d4b18f5e0d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("4577cc58-fef9-4b89-9ec2-4fca7f2afed8") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("00991310-d388-4af1-9496-12dd3296f61d") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("76c33045-348d-4c71-b3d3-f676de999490") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("7c3f0fa4-7eed-4829-9ee1-c1cbc93b4c34") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("22155f0d-0068-4ef2-9133-72c7c60797f9") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("592b8035-357c-4e2d-b43a-7452edcf0d95") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("4ed42a76-b9bd-4754-a32f-49d4b18f5e0d") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#F5F5FA;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mesh{background:radial-gradient(60% 46% at -4% -6%,rgba(71,214,251,.55),transparent 66%),radial-gradient(54% 44% at 108% 4%,rgba(102,72,247,.38),transparent 70%),radial-gradient(70% 40% at 0% 52%,rgba(164,82,249,.55),transparent 68%),radial-gradient(70% 40% at 6% 100%,rgba(250,120,189,.45),transparent 66%),radial-gradient(50% 30% at 30% 118%,rgba(251,177,84,.34),transparent 70%),#0A0A22}
+.nv{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:500;color:rgba(255,255,255,.88);border:1px solid transparent}
+.nv:hover{background:rgba(255,255,255,.10)}
+.nv.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09));color:#fff;font-weight:650;border-color:rgba(255,255,255,.24);box-shadow:0 8px 22px -8px rgba(10,10,40,.7),inset 0 1px 0 rgba(255,255,255,.28)}
+.h{font-size:11px;letter-spacing:.12em;font-weight:650;color:rgba(255,255,255,.72);padding:18px 12px 6px}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:12px;font-weight:650;font-size:14px;color:#0A0A22;background:linear-gradient(100deg,#47D6FB,#3195FB 25%,#A452F9 55%,#FA78BD 80%,#FBB154)}
+.inset{background:#08080D;border:1px solid rgba(255,255,255,.09);border-radius:24px;box-shadow:0 30px 60px -20px rgba(4,4,20,.85),0 0 80px -30px rgba(102,72,247,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.t{border-radius:16px;height:200px}
+.t1{background:linear-gradient(135deg,#47D6FB,#A452F9)}.t2{background:linear-gradient(135deg,#A452F9,#FA78BD)}.t3{background:linear-gradient(135deg,#FA78BD,#FBB154)}
+.mu{color:rgba(255,255,255,.72)}
+
+.b-rl{width:68px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border-radius:14px;font:600 11px/1 Inter,system-ui,sans-serif;color:rgba(255,255,255,.88);border:1px solid transparent;text-decoration:none}.b-rl:hover{background:rgba(255,255,255,.10)}.b-rl.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09));color:#fff;border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px}.lab{font:650 11px Inter;letter-spacing:.12em;color:rgba(255,255,255,.72);margin-bottom:12px}.r{display:flex;gap:10px;font:500 14px/1.45 Inter;color:rgba(255,255,255,.9);margin-top:10px}.r b{color:#fff}
+</style>
+</helmet>
+<div class="mesh" style="width:1280px;height:1040px;padding:48px;display:flex;flex-direction:column;gap:24px;font-family:Inter,system-ui,sans-serif;color:#F5F5FA">
+<header><div style="font:700 30px Inter;letter-spacing:-.025em">Navigation Aurora : un système, pas une liste de fonctionnalités</div><div style="font:500 15px Inter;color:rgba(255,255,255,.82);margin-top:8px">La sidebar montre des lieux (où je range et retrouve mes choses). Les types de création sont des actions, regroupées dans « Créer ».</div></header>
+<div style="display:flex;gap:20px"><section class="card" style="flex:1"><div class="lab">RAIL · 4 LIEUX + 1 ACTION</div><div style="font:500 13.5px/1.45 Inter;color:rgba(255,255,255,.82);margin-bottom:6px">Toujours visible, icône + libellé.</div><div class="r"><span style="color:#47D6FB">●</span><span><b>Accueil</b> — reprendre là où je me suis arrêté</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Projets</b> — tout ce que j’ai fabriqué</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Modèles</b> — partir d’un modèle existant</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Marque</b> — logo, couleurs, polices, voix</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Créer</b> — action, jamais un lieu</span></div></section><section class="card" style="flex:1"><div class="lab">VOLET · CONTEXTUEL</div><div style="font:500 13.5px/1.45 Inter;color:rgba(255,255,255,.82);margin-bottom:6px">Il change selon le lieu choisi dans le rail.</div><div class="r"><span style="color:#47D6FB">●</span><span><b>Projets</b> — Récents, Tous, Partagés, Favoris, Dossiers, Corbeille</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Modèles</b> — filtres par type et par format</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Marque</b> — Logos, Couleurs, Polices, Voix, Médias importés</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Accueil</b> — pas de volet, la page suffit</span></div></section><section class="card" style="flex:1"><div class="lab">MENU CRÉER · LES TYPES</div><div style="font:500 13.5px/1.45 Inter;color:rgba(255,255,255,.82);margin-bottom:6px">Les studios deviennent des types de création.</div><div class="r"><span style="color:#47D6FB">●</span><span><b>Décrire à l’agent</b> — une phrase suffit</span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Visuel</b></span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Logos</b></span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Montage</b></span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>LogoMotion</b></span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Animation</b></span></div><div class="r"><span style="color:#47D6FB">●</span><span><b>Interfaces</b></span></div></section></div>
+<section class="card"><div class="lab">DU HUB À L’ÉDITEUR · OUVERTURE DANS LE NAVIGATEUR</div><div style="display:flex;gap:28px"><div style="flex:1"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:12px 14px"><div style="font:650 13px Inter">Onglet 1 · Aurora, Projets</div><div style="font:500 12px Inter;color:rgba(255,255,255,.78);margin-top:4px">aurora.app/projets (exemple)</div></div><span style="font:700 20px Inter">→</span><div style="flex:1;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);padding:12px 14px"><div style="font:650 13px Inter">Onglet 2 · Affiche sans titre</div><div style="font:500 12px Inter;color:rgba(255,255,255,.78);margin-top:4px">aurora.app/design/… (exemple)</div></div></div><div style="font:500 13.5px/1.5 Inter;color:rgba(255,255,255,.82);margin-top:14px">Le hub reste ouvert dans le premier onglet. L’éditeur a sa propre adresse : on peut le recharger, le partager ou le rouvrir plus tard.</div><div style="font:500 12.5px/1.5 Inter;color:rgba(255,255,255,.72);margin-top:10px">Repères : Canva propose un réglage « ouvrir les designs dans un nouvel onglet ». Figma web ouvre dans le même onglet, et des utilisateurs critiquent des liens non natifs et l’état perdu au retour.</div></div>
+<div style="flex:1.1"><div class="r" style="margin-top:0"><b>1.</b><span><b>Vrais liens</b> : chaque projet est un lien <code>&lt;a href&gt;</code>. Clic milieu, Ctrl/Cmd+clic et copie fonctionnent.</span></div><div class="r"><b>2.</b><span><b>Ordinateur</b> : nouvel onglet par défaut, réglable dans les paramètres.</span></div><div class="r"><b>3.</b><span><b>Mobile</b> : même écran, retour avec la flèche ←.</span></div><div class="r"><b>4.</b><span><b>L’éditeur est un autre mode</b> : pas de sidebar de navigation. Sa barre : ← Projets, titre, Partager, Exporter.</span></div><div class="r"><b>5.</b><span><b>Enregistrement automatique</b> ; la liste Récents du hub se met à jour.</span></div></div></div></section>
+<section class="card"><div class="lab">NAVIGATION MOBILE · 5 EMPLACEMENTS</div><div style="font:500 14px/1.5 Inter;color:rgba(255,255,255,.9)">Accueil · Projets · <b>Créer</b> (bouton central en relief) · Modèles · Marque. Le profil passe dans l’en-tête. Cibles de 44 px minimum, libellés toujours visibles.</div></section><section class="card"><div class="lab">DÉCISIONS ACTÉES · 29–30 NOV 2026</div><div style="display:grid;gap:10px"><div class="r"><b>1.</b><span><b>MVP élargi</b> : Design Space complet + Motion Space entrent ensemble dans le MVP (décision propriétaire).</span></div><div class="r"><b>2.</b><span><b>Fin du concept « affiche »</b> : le type s’appelle <b>Visuel</b> et ouvre un sélecteur de formats (26 formats, 6 catégories). « Affiche » redevient un format parmi d’autres.</span></div><div class="r"><b>3.</b><span><b>Nomenclature bilingue vérifiée marché</b> : Visuels/Graphics · Logos/Logo Maker · Kit de marque/Brand Kit · Dessin/Draw · Interfaces · LogoMotion · Montage/Video Editor · Animation. L’anglais est le marché prioritaire ; l’i18n vit dans le registre (name.fr / name.en).</span></div><div class="r"><b>4.</b><span><b>Navigation</b> : rail de lieux (Créer · Accueil · Projets · Modèles · Marque) + menu Créer alimenté par le registre. Les spaces deviennent un regroupement interne et marketing.</span></div><div class="r"><b>5.</b><span><b>Marque</b> reste un lieu transverse du rail : le kit sert tous les studios (confirmé par ces maquettes).</span></div><div class="r"><b>6.</b><span>Le type Motion du menu Créer est <b>scindé</b> en <b>LogoMotion</b> et <b>Animation</b> — appliqué dans ces maquettes (v4.1).</span></div><div class="r"><b>→</b><span>Ces décisions sont à rebaseliner dans le document maître de cadrage (référence unique).</span></div></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:1040}}">
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

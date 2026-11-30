@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "comment": "Catalogue de formats du type Visuel/Graphic. pop=1 => section Populaires.",
+  "categories": [
+    { "id": "social", "name": { "fr": "Réseaux sociaux", "en": "Social media" } },
+    { "id": "covers", "name": { "fr": "Couvertures & bannières", "en": "Covers & banners" } },
+    { "id": "print", "name": { "fr": "Affiches & flyers", "en": "Posters & flyers" } },
+    { "id": "cards", "name": { "fr": "Cartes & invitations", "en": "Cards & invitations" } },
+    { "id": "docs", "name": { "fr": "Documents", "en": "Documents" } },
+    { "id": "web", "name": { "fr": "Web & commerce", "en": "Web & ads" } }
+  ],
+  "formats": [
+    { "id": "ig-post", "cat": "social", "w": 1080, "h": 1080, "unit": "px", "pop": 1, "wave": "A", "name": { "fr": "Post Instagram", "en": "Instagram Post" } },
+    { "id": "story", "cat": "social", "w": 1080, "h": 1920, "unit": "px", "pop": 1, "wave": "A", "name": { "fr": "Story / Reel", "en": "Story / Reel" } },
+    { "id": "x-post", "cat": "social", "w": 1600, "h": 900, "unit": "px", "wave": "B", "name": { "fr": "Post X", "en": "X Post" } },
+    { "id": "fb-post", "cat": "social", "w": 1200, "h": 1500, "unit": "px", "wave": "B", "name": { "fr": "Post Facebook", "en": "Facebook Post" } },
+    { "id": "li-post", "cat": "social", "w": 1200, "h": 1200, "unit": "px", "wave": "B", "name": { "fr": "Post LinkedIn", "en": "LinkedIn Post" } },
+    { "id": "x-banner", "cat": "covers", "w": 1500, "h": 500, "unit": "px", "wave": "B", "name": { "fr": "Bannière X", "en": "X Header" } },
+    { "id": "fb-cover", "cat": "covers", "w": 820, "h": 312, "unit": "px", "wave": "B", "name": { "fr": "Couverture Facebook", "en": "Facebook Cover" } },
+    { "id": "li-banner", "cat": "covers", "w": 1584, "h": 396, "unit": "px", "wave": "B", "name": { "fr": "Bannière LinkedIn", "en": "LinkedIn Banner" } },
+    { "id": "yt-thumb", "cat": "covers", "w": 1280, "h": 720, "unit": "px", "pop": 1, "wave": "B", "name": { "fr": "Miniature YouTube", "en": "YouTube Thumbnail" } },
+    { "id": "poster-a3", "cat": "print", "w": 297, "h": 420, "unit": "mm", "pop": 1, "wave": "A", "name": { "fr": "Affiche A3", "en": "A3 Poster" } },
+    { "id": "poster-a2", "cat": "print", "w": 420, "h": 594, "unit": "mm", "wave": "B", "name": { "fr": "Affiche A2", "en": "A2 Poster" } },
+    { "id": "flyer-a5", "cat": "print", "w": 148, "h": 210, "unit": "mm", "pop": 1, "wave": "A", "name": { "fr": "Flyer A5", "en": "A5 Flyer" } },
+    { "id": "flyer-a6", "cat": "print", "w": 105, "h": 148, "unit": "mm", "wave": "B", "name": { "fr": "Flyer A6", "en": "A6 Flyer" } },
+    { "id": "bizcard", "cat": "cards", "w": 85, "h": 55, "unit": "mm", "wave": "B", "name": { "fr": "Carte de visite", "en": "Business Card" } },
+    { "id": "invite", "cat": "cards", "w": 127, "h": 178, "unit": "mm", "wave": "B", "name": { "fr": "Invitation", "en": "Invitation" } },
+    { "id": "greeting", "cat": "cards", "w": 105, "h": 148, "unit": "mm", "wave": "B", "name": { "fr": "Carte de vœux", "en": "Greeting Card" } },
+    { "id": "menu", "cat": "cards", "w": 210, "h": 297, "unit": "mm", "wave": "C", "name": { "fr": "Menu", "en": "Menu" } },
+    { "id": "cv", "cat": "docs", "w": 210, "h": 297, "unit": "mm", "pop": 1, "wave": "C", "name": { "fr": "CV", "en": "Resume (CV)" } },
+    { "id": "letter", "cat": "docs", "w": 210, "h": 297, "unit": "mm", "wave": "C", "name": { "fr": "Lettre à en-tête", "en": "Letterhead" } },
+    { "id": "cert", "cat": "docs", "w": 297, "h": 210, "unit": "mm", "wave": "C", "name": { "fr": "Certificat", "en": "Certificate" } },
+    { "id": "ebook", "cat": "docs", "w": 1600, "h": 2560, "unit": "px", "wave": "C", "name": { "fr": "Couverture ebook", "en": "Ebook Cover" } },
+    { "id": "web-lb", "cat": "web", "w": 728, "h": 90, "unit": "px", "wave": "C", "name": { "fr": "Bannière web 728×90", "en": "Web Banner 728×90" } },
+    { "id": "web-mpu", "cat": "web", "w": 300, "h": 250, "unit": "px", "wave": "C", "name": { "fr": "Pavé 300×250", "en": "MPU 300×250" } },
+    { "id": "site-hero", "cat": "web", "w": 1920, "h": 600, "unit": "px", "wave": "C", "name": { "fr": "Bannière de site", "en": "Website Hero" } },
+    { "id": "coupon", "cat": "web", "w": 1000, "h": 400, "unit": "px", "wave": "C", "name": { "fr": "Étiquette / coupon", "en": "Label / Coupon" } },
+    { "id": "custom", "cat": "web", "w": 0, "h": 0, "unit": "px", "custom": true, "wave": "C", "name": { "fr": "Dimensions personnalisées", "en": "Custom size" } }
+  ]
+}

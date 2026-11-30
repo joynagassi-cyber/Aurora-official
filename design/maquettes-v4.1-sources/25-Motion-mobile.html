@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<title>Aurora — Motion (mobile)</title>
+<script src="0f1b993e-5887-4ee9-8cf5-62bfafbe055a"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("14c7239a-3f2f-4d19-89cd-f9bc83e1da0c") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("59a6e52f-052b-4371-af5d-ccd0fec91df4") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("1281d91f-b00c-41b3-bf98-8867884aeb3f") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("f329fb4e-5c10-4b71-8c3c-0e48c0a512e9") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("89d81312-fbcc-4078-b805-66e463ff9189") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("28942f18-9476-4a14-a1b7-02ce0dfd84c9") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("c7363586-2218-4782-86e1-302cad30d7cb") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("14c7239a-3f2f-4d19-89cd-f9bc83e1da0c") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("59a6e52f-052b-4371-af5d-ccd0fec91df4") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("1281d91f-b00c-41b3-bf98-8867884aeb3f") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("f329fb4e-5c10-4b71-8c3c-0e48c0a512e9") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("89d81312-fbcc-4078-b805-66e463ff9189") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("28942f18-9476-4a14-a1b7-02ce0dfd84c9") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("c7363586-2218-4782-86e1-302cad30d7cb") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("14c7239a-3f2f-4d19-89cd-f9bc83e1da0c") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("59a6e52f-052b-4371-af5d-ccd0fec91df4") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("1281d91f-b00c-41b3-bf98-8867884aeb3f") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("f329fb4e-5c10-4b71-8c3c-0e48c0a512e9") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("89d81312-fbcc-4078-b805-66e463ff9189") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("28942f18-9476-4a14-a1b7-02ce0dfd84c9") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("c7363586-2218-4782-86e1-302cad30d7cb") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("14c7239a-3f2f-4d19-89cd-f9bc83e1da0c") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("59a6e52f-052b-4371-af5d-ccd0fec91df4") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("1281d91f-b00c-41b3-bf98-8867884aeb3f") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("f329fb4e-5c10-4b71-8c3c-0e48c0a512e9") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("89d81312-fbcc-4078-b805-66e463ff9189") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("28942f18-9476-4a14-a1b7-02ce0dfd84c9") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("c7363586-2218-4782-86e1-302cad30d7cb") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#000000;color:#F5F5FA}
+*{box-sizing:border-box}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:800px;background:#000000}
+.sd{padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.lg{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;padding:0 10px 14px}
+.lg i{width:30px;height:30px;flex:none;background:url("71268be5-1b6a-41a9-a4fd-6cd154e3d24f") center/contain no-repeat;display:inline-block;filter:drop-shadow(0 0 10px rgba(102,72,247,.45))}
+.nv{display:flex;align-items:center;padding:10px 12px;border-radius:10px;color:#A3A3B8;font-size:14px;min-height:44px}
+.nv.on{background:#1D1D2E;color:#F5F5FA;font-weight:600}
+.h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8E8EA8;padding:14px 12px 4px}
+.pn{margin:10px 10px 10px 0;background:#08080D;border:1px solid #23233A;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.cd{background:#12121B;border-radius:14px;padding:16px}
+.bt{background:linear-gradient(110deg,#365FF7,#6648F7 55%,#9448F2);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 14px Inter,sans-serif;min-height:44px}
+.bg{background:#12121B;color:#F5F5FA;border:1px solid #23233A;border-radius:10px;padding:10px 14px;font:500 14px Inter,sans-serif;min-height:44px}
+.gt{background:linear-gradient(100deg,#47D6FB,#3195FB 22%,#A452F9 50%,#FA78BD 76%,#FBB154);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.mu{color:#A3A3B8}
+.ch{display:inline-block;padding:3px 10px;border-radius:99px;background:#1D1D2E;font-size:12px;color:#D6D6F5}
+.ip{flex:1;min-height:44px;background:#000000;color:#F5F5FA;border:1px solid #23233A;border-radius:12px;padding:0 14px;font:14px Inter,sans-serif}
+.ip::placeholder{color:#8E8EA8}
+.wb{border:1px dashed #5C5C85;border-radius:12px;padding:10px;background:#12121B;font-size:13px}
+.sel{outline:3px solid #8B8BFF;outline-offset:2px}
+.tp{background:radial-gradient(70% 220% at 15% 0%,rgba(49,149,251,0.26),transparent 70%),radial-gradient(70% 220% at 88% 0%,rgba(250,120,189,0.18),transparent 72%);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid #23233A;flex-wrap:wrap}
+.pill{display:flex;gap:2px;background:#000000;border-radius:10px;padding:3px}
+.pill span{padding:8px 12px;border-radius:8px;font-size:13px;color:#A3A3B8}
+.pill .on{background:#1D1D2E;color:#F5F5FA;font-weight:700}
+:root{--au-cyan:#47D6FB;--au-azure:#3195FB;--au-blue:#365FF7;--au-indigo:#6648F7;--au-violet:#A452F9;--au-magenta:#DA62F7;--au-pink:#FA78BD;--au-orange:#FBB154;--au-grad:linear-gradient(100deg,#47D6FB,#3195FB 20%,#6648F7 42%,#A452F9 58%,#FA78BD 80%,#FBB154);--au-grad-text:linear-gradient(100deg,#47D6FB,#3195FB 22%,#A452F9 50%,#FA78BD 76%,#FBB154);--au-grad-btn:linear-gradient(110deg,#365FF7,#6648F7 55%,#9448F2)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:radial-gradient(58% 40% at 25% 0%,rgba(49,149,251,0.30),transparent 70%),radial-gradient(58% 40% at 78% 0%,rgba(250,120,189,0.21),transparent 72%),#000;position:relative;overflow:hidden;padding:56px 16px 0"><div class="mu" style="font-size:13px">‹ Appli Marché local</div><h1 class="gt" style="margin:2px 0 4px;font-size:24px">Logo animé</h1><span class="ch">Aperçu · 6 s</span><div style="margin:12px 0"><div style="width:358px;max-width:100%;aspect-ratio:16/9;background:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1F2033;gap:8px"><svg sc-camel-view-box="0 0 120 40" width="200" role="img" aria-label="Logo Kora"><path d="M20 4C8 8 6 22 12 32c10-2 18-12 8-28z" fill="#D9553A"></path><text x="48" y="27" font-family="Inter,sans-serif" font-size="22" font-weight="700" fill="#1F2033">Kora</text></svg><div style="font-size:14px;font-weight:600">Marchés près de vous</div><small style="color:#4A4B63">Aperçu à 1,2 s</small></div></div><div style="display:flex;gap:10px;align-items:center;width:100%"><button class="bt" style="padding:8px 12px">Lecture</button><input type="range" min="0" max="6" step="0.1" value="1.2" aria-label="Position de lecture" style="flex:1;accent-color:#8B8BFF"><span class="mu" style="font-size:13px">1.2 s / 6 s</span></div><div style="margin-top:12px"><div style="display:grid;grid-template-columns:72px 1fr;gap:8px;width:100%"><div style="padding-top:20px"><div style="height:44px;display:flex;align-items:center;font-size:13px" class="mu">Logo · opacité</div><div style="height:44px;display:flex;align-items:center;font-size:13px" class="mu">Logo · échelle</div><div style="height:44px;display:flex;align-items:center;font-size:13px" class="mu">Texte · glissé</div></div><div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px" class="mu"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span><span>5 s</span><span>6 s</span></div><div style="position:relative"><div style="position:relative;height:38px;margin-bottom:6px;background:#12121B;border-radius:10px"><div style="position:absolute;top:3px;bottom:3px;left:0.0%;width:33.33333333333333%;border-radius:8px;background:#1D1D2E;border:1px solid #8B8BFF;padding:0 8px;font-size:12px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;outline:2px solid #8B8BFF;">Fondu entrant</div></div><div style="position:relative;height:38px;margin-bottom:6px;background:#12121B;border-radius:10px"><div style="position:absolute;top:3px;bottom:3px;left:8.333333333333332%;width:41.66666666666667%;border-radius:8px;background:#1D1D2E;border:1px solid #5C5C85;padding:0 8px;font-size:12px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;">Zoom léger</div></div><div style="position:relative;height:38px;margin-bottom:6px;background:#12121B;border-radius:10px"><div style="position:absolute;top:3px;bottom:3px;left:33.33333333333333%;width:33.33333333333333%;border-radius:8px;background:#1D1D2E;border:1px solid #5C5C85;padding:0 8px;font-size:12px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;">Entrée du texte</div></div><div style="position:absolute;top:0;bottom:0;left:20.0%;width:2px;background:linear-gradient(#47D6FB,#6648F7 55%,#FA78BD)"></div></div></div></div></div><p class="mu" style="font-size:12px;margin:6px 0">Réglages fins des clips : disponibles sur grand écran.</p><div style="position:absolute;left:0;right:0;bottom:0;background:#12121B;border-top:1px solid #23233A;border-radius:22px 22px 0 0;padding:14px 16px 20px"><b>Proposition de l’agent (simulée)</b><p class="mu" style="margin:4px 0 8px;font-size:14px">Adoucir la courbe du fondu entrant.</p><div style="display:flex;gap:8px;margin-bottom:8px"><button class="bt" style="flex:1">Accepter</button><button class="bg" style="flex:1">Refuser</button></div><div style="display:flex;align-items:center;gap:6px;height:54px;padding:4px;border:1.5px solid transparent;border-radius:27px;background:linear-gradient(#0B0B12,#0B0B12) padding-box,linear-gradient(100deg,#47D6FB,#3195FB 20%,#6648F7 42%,#A452F9 58%,#FA78BD 80%,#FBB154) border-box;box-shadow:0 0 24px rgba(102,72,247,.3)"><button type="button" aria-label="Ajouter une image, un fichier ou un écran" style="width:44px;height:44px;flex:none;padding:0;border:0;cursor:pointer;border-radius:50%;background:#1D1D2E;display:flex;align-items:center;justify-content:center;color:#F5F5FA"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><input aria-label="Message pour l’agent" placeholder="Demander à l’agent…" style="flex:1;min-width:0;height:44px;background:transparent;border:0;color:#F5F5FA;font-size:15px;padding:0 4px"><button type="button" aria-label="Envoyer à l’agent" style="width:44px;height:44px;flex:none;padding:0;border:0;cursor:pointer;border-radius:50%;background:linear-gradient(110deg,#365FF7,#6648F7 55%,#9448F2);box-shadow:0 6px 16px rgba(102,72,247,.55),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;color:#FFFFFF"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+
+
+
+</body></html>

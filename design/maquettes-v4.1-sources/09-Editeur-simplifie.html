@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<title>Aurora — Éditeur simplifié</title>
+<script src="db98aa82-2cf0-4eae-9887-1d646127ceab"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("67c4ad03-eed3-4c2e-882b-aa03a554f9aa") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("4bcd0c55-f3af-404f-9128-47ad3199e98c") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fdf827db-5279-46c6-b4e9-1a381b367dee") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("1181670b-aae9-4ee5-a4a6-5b04b3f1f01d") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("403ea7f8-c8f1-4a44-bd82-77ec2d26f342") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("63c16a2f-f5a6-44d7-b4fc-61bb42c82027") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("45b09fd1-5b83-4f11-8bb7-ff4ede8caaf8") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("67c4ad03-eed3-4c2e-882b-aa03a554f9aa") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("4bcd0c55-f3af-404f-9128-47ad3199e98c") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fdf827db-5279-46c6-b4e9-1a381b367dee") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("1181670b-aae9-4ee5-a4a6-5b04b3f1f01d") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("403ea7f8-c8f1-4a44-bd82-77ec2d26f342") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("63c16a2f-f5a6-44d7-b4fc-61bb42c82027") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("45b09fd1-5b83-4f11-8bb7-ff4ede8caaf8") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("67c4ad03-eed3-4c2e-882b-aa03a554f9aa") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("4bcd0c55-f3af-404f-9128-47ad3199e98c") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fdf827db-5279-46c6-b4e9-1a381b367dee") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("1181670b-aae9-4ee5-a4a6-5b04b3f1f01d") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("403ea7f8-c8f1-4a44-bd82-77ec2d26f342") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("63c16a2f-f5a6-44d7-b4fc-61bb42c82027") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("45b09fd1-5b83-4f11-8bb7-ff4ede8caaf8") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("67c4ad03-eed3-4c2e-882b-aa03a554f9aa") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("4bcd0c55-f3af-404f-9128-47ad3199e98c") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fdf827db-5279-46c6-b4e9-1a381b367dee") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("1181670b-aae9-4ee5-a4a6-5b04b3f1f01d") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("403ea7f8-c8f1-4a44-bd82-77ec2d26f342") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("63c16a2f-f5a6-44d7-b4fc-61bb42c82027") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("45b09fd1-5b83-4f11-8bb7-ff4ede8caaf8") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#F5F5FA;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mesh{background:radial-gradient(60% 46% at -4% -6%,rgba(71,214,251,.55),transparent 66%),radial-gradient(54% 44% at 108% 4%,rgba(102,72,247,.38),transparent 70%),radial-gradient(70% 40% at 0% 52%,rgba(164,82,249,.55),transparent 68%),radial-gradient(70% 40% at 6% 100%,rgba(250,120,189,.45),transparent 66%),radial-gradient(50% 30% at 30% 118%,rgba(251,177,84,.34),transparent 70%),#0A0A22}
+.nv{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:500;color:rgba(255,255,255,.88);border:1px solid transparent}
+.nv:hover{background:rgba(255,255,255,.10)}
+.nv.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09));color:#fff;font-weight:650;border-color:rgba(255,255,255,.24);box-shadow:0 8px 22px -8px rgba(10,10,40,.7),inset 0 1px 0 rgba(255,255,255,.28)}
+.h{font-size:11px;letter-spacing:.12em;font-weight:650;color:rgba(255,255,255,.72);padding:18px 12px 6px}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:12px;font-weight:650;font-size:14px;color:#0A0A22;background:linear-gradient(100deg,#47D6FB,#3195FB 25%,#A452F9 55%,#FA78BD 80%,#FBB154)}
+.inset{background:#08080D;border:1px solid rgba(255,255,255,.09);border-radius:24px;box-shadow:0 30px 60px -20px rgba(4,4,20,.85),0 0 80px -30px rgba(102,72,247,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.t{border-radius:16px;height:200px}
+.t1{background:linear-gradient(135deg,#47D6FB,#A452F9)}.t2{background:linear-gradient(135deg,#A452F9,#FA78BD)}.t3{background:linear-gradient(135deg,#FA78BD,#FBB154)}
+.mu{color:rgba(255,255,255,.72)}
+
+</style>
+<style>.b-rl{width:68px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border-radius:14px;font:600 11px/1 Inter;color:rgba(255,255,255,.88);border:1px solid transparent;text-decoration:none}.b-rl:hover{background:rgba(255,255,255,.10)}.b-rl.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09));color:#fff;border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}</style>
+</helmet>
+<div class="mesh" style="width:1280px;height:800px;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;color:#F5F5FA">
+<header style="height:64px;flex:0 0 64px;display:flex;align-items:center;gap:14px;padding:0 20px 0 24px"><a href="hub-projets.dc.html" aria-label="Retour aux projets" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:12px;font:600 14px Inter;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)"><img src="cec7bc82-0e1a-45ac-beb7-02d911c464e7" alt="" style="width:26px;height:26px;object-fit:contain;display:block">← Projets</a>
+<button style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);min-height:44px;padding:0 16px;border-radius:12px;font:600 14px Inter">Affiche sans titre</button>
+<span style="display:flex;align-items:center;gap:6px;font:500 13px Inter;color:rgba(255,255,255,.78)"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"></path></svg>Enregistré</span><div style="flex:1"></div>
+<button style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);min-height:44px;padding:0 20px;border-radius:12px;font:650 14px Inter">Partager</button>
+<button style="display:flex;align-items:center;gap:8px;border:0;min-height:44px;padding:0 20px;border-radius:12px;font:650 14px Inter;color:#0A0A22;background:linear-gradient(100deg,#47D6FB,#3195FB 25%,#A452F9 55%,#FA78BD 80%,#FBB154)"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Exporter</button></header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Outils" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 14px"><a href="#" class="b-rl on" aria-current="true"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M3 9h18M9 9v12"></path></svg><span>Modèles</span></a><a href="#" class="b-rl"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="4"></circle><rect x="13" y="3.5" width="8" height="8" rx="1.5"></rect><path d="M12 21l5-8 5 8z" transform="translate(-5 0)"></path></svg><span>Éléments</span></a><a href="#" class="b-rl"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"></path></svg><span>Texte</span></a><a href="#" class="b-rl"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5"></circle><circle cx="15" cy="15" r="5"></circle></svg><span>Marque</span></a><a href="#" class="b-rl"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 01-.5-9.9A6 6 0 0118 9.5 4 4 0 0117 18"></path><path d="M12 12v8M9 15l3-3 3 3"></path></svg><span>Importer</span></a></nav>
+<aside aria-label="Modèles" style="flex:0 0 296px;margin-right:12px;padding:4px 16px 16px;border-left:1px solid rgba(255,255,255,.10);background:rgba(10,10,34,.28);display:flex;flex-direction:column;gap:14px;overflow:hidden">
+<div style="font:700 17px Inter;letter-spacing:-.02em;padding:14px 0 0">Modèles</div>
+<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;color:rgba(255,255,255,.78)"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="font:500 14px Inter">Rechercher un modèle</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;font:600 13px Inter;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.24);color:#fff">Tous</a><a href="#" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;font:600 13px Inter;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.88)">Affiches</a><a href="#" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;font:600 13px Inter;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.88)">Réseaux</a><a href="#" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:20px;font:600 13px Inter;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.88)">Flyers</a></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start"><a href="#" aria-label="Modèle 1" style="display:block;height:190px;border-radius:14px;background:linear-gradient(150deg,#47D6FB,#A452F9);border:1px solid rgba(255,255,255,.14)"></a><a href="#" aria-label="Modèle 2" style="display:block;height:150px;border-radius:14px;background:linear-gradient(150deg,#A452F9,#FA78BD);border:1px solid rgba(255,255,255,.14)"></a><a href="#" aria-label="Modèle 3" style="display:block;height:150px;border-radius:14px;background:linear-gradient(150deg,#FA78BD,#FBB154);border:1px solid rgba(255,255,255,.14)"></a><a href="#" aria-label="Modèle 4" style="display:block;height:190px;border-radius:14px;background:linear-gradient(150deg,#3195FB,#47D6FB);border:1px solid rgba(255,255,255,.14)"></a><a href="#" aria-label="Modèle 5" style="display:block;height:150px;border-radius:14px;background:linear-gradient(150deg,#6648F7,#FA78BD);border:1px solid rgba(255,255,255,.14)"></a><a href="#" aria-label="Modèle 6" style="display:block;height:150px;border-radius:14px;background:linear-gradient(150deg,#FBB154,#A452F9);border:1px solid rgba(255,255,255,.14)"></a></div></aside>
+<main class="inset" style="flex:1;margin:0 12px 12px 0;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+<div style="flex:1;position:relative;display:grid;place-items:center;padding-top:40px">
+<div style="position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font:600 13px Inter"><button style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:transparent;font:inherit">Police</button><button style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:transparent;font:inherit">40</button><button aria-label="Couleur" style="min-height:40px;padding:0 12px;border-radius:10px;border:0;background:transparent;display:flex;align-items:center"><span style="width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.5)"></span></button><button style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:transparent;font:inherit">Position</button></div>
+<div style="position:relative;width:340px;height:440px;border-radius:4px;background:linear-gradient(160deg,#3195FB,#A452F9 55%,#FA78BD);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);overflow:hidden"><div style="position:absolute;right:-50px;bottom:-50px;width:190px;height:190px;border-radius:50%;background:#FBB154;opacity:.9"></div>
+<div style="position:absolute;left:30px;top:150px;width:280px;padding:8px 10px;border:2px solid #47D6FB;font:800 40px/1.1 Inter;letter-spacing:-.03em;color:#fff">Votre titre ici<span style="position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #47D6FB;left:-7px;top:-7px"></span><span style="position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #47D6FB;right:-7px;top:-7px"></span><span style="position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #47D6FB;left:-7px;bottom:-7px"></span><span style="position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #47D6FB;right:-7px;bottom:-7px"></span></div>
+<div style="position:absolute;left:40px;top:290px;font:500 16px Inter;color:rgba(255,255,255,.92)">Sous-titre</div></div></div>
+<div style="display:flex;justify-content:center;gap:12px;padding:8px 0 12px"><a href="#" aria-label="Page 1" style="width:92px;height:60px;border-radius:10px;border:2px solid #A452F9;background:linear-gradient(160deg,#3195FB,#A452F9 55%,#FA78BD)"></a><button aria-label="Ajouter une page" style="width:60px;height:60px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<div style="display:flex;align-items:center;gap:14px;padding:0 20px 14px;font:600 13px Inter;color:rgba(255,255,255,.88)"><div style="flex:1;display:flex;justify-content:center"><div style="width:min(580px,100%);padding:1.5px;border-radius:30px;background:linear-gradient(100deg,#47D6FB,#3195FB 20%,#6648F7 42%,#A452F9 58%,#FA78BD 80%,#FBB154);box-shadow:0 0 26px rgba(102,72,247,.3),0 14px 34px rgba(0,0,0,.6)"><div style="display:flex;gap:8px;align-items:center;background:#08080D;border-radius:28.5px;padding:4px"><button type="button" aria-label="Ajouter une image, un fichier ou un écran" style="width:44px;height:44px;flex:none;padding:0;border:0;cursor:pointer;border-radius:50%;background:#1D1D2E;display:flex;align-items:center;justify-content:center;color:#F5F5FA"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><span style="font:600 12px Inter;padding:4px 10px;border-radius:20px;background:#1D1D2E;border:1px solid #2E2E4A;color:#E8E8F5;white-space:nowrap">Cible : Titre</span><input aria-label="Décrivez ce que l’agent doit faire" placeholder="Décrivez un changement, l’agent l’exécute…" style="flex:1;min-width:0;border:0;background:transparent;color:#F5F5FA;font:500 14px Inter;outline:0;min-height:44px"><button type="button" aria-label="Envoyer à l’agent" style="width:44px;height:44px;flex:none;padding:0;border:0;cursor:pointer;border-radius:50%;background:linear-gradient(110deg,#365FF7,#6648F7 55%,#9448F2);box-shadow:0 6px 16px rgba(102,72,247,.55),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;color:#fff"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button></div></div></div><div style="width:150px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);position:relative"><span style="position:absolute;left:55%;top:-7px;width:18px;height:18px;border-radius:50%;background:#fff"></span></div><span>100 %</span><button aria-label="Aide" style="width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"></path></svg></button></div></main></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>
