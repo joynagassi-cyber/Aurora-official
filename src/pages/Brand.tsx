@@ -1,11 +1,14 @@
 import { useUIStore } from '../state/ui'
 
 const palette = [
-  { key: 'Cyan', en: 'Cyan', hex: '#47D6FB' },
-  { key: 'Bleu', en: 'Blue', hex: '#3195FB' },
-  { key: 'Violet', en: 'Violet', hex: '#A452F9' },
-  { key: 'Rose', en: 'Pink', hex: '#FA78BD' },
-  { key: 'Ambre', en: 'Amber', hex: '#FBB154' },
+  { key: 'Cyan', en: 'Cyan', token: 'cyan', hex: '#47D6FB' },
+  { key: 'Azur', en: 'Azure', token: 'azure', hex: '#3195FB' },
+  { key: 'Bleu', en: 'Blue', token: 'blue', hex: '#365FF7' },
+  { key: 'Indigo', en: 'Indigo', token: 'indigo', hex: '#6648F7' },
+  { key: 'Violet', en: 'Violet', token: 'violet', hex: '#A452F9' },
+  { key: 'Magenta', en: 'Magenta', token: 'magenta', hex: '#DA62F7' },
+  { key: 'Rose', en: 'Pink', token: 'pink', hex: '#FA78BD' },
+  { key: 'Orange', en: 'Orange', token: 'orange', hex: '#FBB154' },
 ]
 
 export function Brand() {
@@ -19,10 +22,10 @@ export function Brand() {
 
     <section className="brand-showcase brand-palette" aria-labelledby="brand-palette-title">
       <div className="brand-section-label" id="brand-palette-title">{en ? 'SIGNATURE GRADIENT' : 'DÉGRADÉ SIGNATURE'}</div>
-      <div className="brand-gradient-swatch" aria-label="Aurora signature gradient" />
+      <div className="brand-gradient-swatch" role="img" aria-label={en ? 'Aurora signature gradient' : 'Dégradé signature Aurora'} />
       <div className="brand-colors">
-        {palette.map(({ key, hex }) => <div className="brand-color" key={hex}>
-          <span style={{ background: hex }} />
+        {palette.map(({ key, token, hex }) => <div className="brand-color" key={hex}>
+          <span style={{ background: `var(--au-aurora-${token})` }} />
           <strong>{en ? palette.find((color) => color.key === key)?.en : key}</strong>
           <code>{hex}</code>
         </div>)}

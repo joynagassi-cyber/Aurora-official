@@ -25,7 +25,7 @@ Références locales : `design/maquettes-v4.1-sources/` (27 HTML + `INDEX.md`). 
 
 ## Marque — `01-Details-de-marque.html`
 
-`/marque` reprend maintenant les principaux panneaux de la source : gradient et cinq couleurs, logo avec/sans halo, échelle typographique Inter et trois exemples d’effets verre. Les libellés sont bilingues et la composition se replie sur mobile. Le logo Aurora issu de Drive est intégré au shell, favicon et icônes PWA; exports sous `public/assets/brand/`. Il reste à comparer le rendu réel aux dimensions/captures de référence dans un navigateur.
+`/marque` reprend maintenant les principaux panneaux de la source : gradient signature et palette complète des huit couleurs, logo avec/sans halo, échelle typographique Inter et trois exemples d’effets verre. Les libellés sont bilingues et la composition se replie sur mobile. Le logo Aurora issu de Drive est intégré au shell, favicon et icônes PWA; exports sous `public/assets/brand/`. Il reste à comparer le rendu réel aux dimensions/captures de référence dans un navigateur.
 
 ## Après fusion de main
 
@@ -37,7 +37,7 @@ Références locales : `design/maquettes-v4.1-sources/` (27 HTML + `INDEX.md`). 
 
 - `/modeles` filtre maintenant les quatre modèles visuels selon la catégorie/sous-catégorie; les familles pas encore disponibles sont explicitement désactivées. Catégories et formats exposent leur état via `aria-pressed`.
 - Le choix du modèle et du format est transmis au Studio comme intention de démarrage, consommé par le canvas puis retiré de l’URL. Le modèle instancie des calques texte/formes éditables et les dimensions choisies (A3, carré, story ou A5); le choix vierge conserve le format et ouvre un canvas vide.
-- `/marque` présente le dégradé Aurora, ses cinq couleurs, deux traitements du logo, une hiérarchie Inter et des exemples de verre, en français et anglais avec une disposition responsive.
+- `/marque` présente le dégradé Aurora canonique, ses huit couleurs (cyan, azur, bleu, indigo, violet, magenta, rose, orange), deux traitements du logo, une hiérarchie Inter et des exemples de verre, en français et anglais avec une disposition responsive.
 - Vérifications après ces changements : registre, lint, tests et build PASS; chaque combinaison des 4 modèles × 4 formats a été validée contre le schéma du document canvas.
 
 ## Décision et validation restante

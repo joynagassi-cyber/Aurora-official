@@ -10,7 +10,7 @@
   --au-primary: #7656E8;
   --au-primary-strong: #4A2FC0;
   --au-primary-soft: #EFEAFF;
-  --au-grad-brand: linear-gradient(140deg, #9276FF, #6238DA);
+  --au-grad-brand: var(--au-grad-aurora);
   --au-accent-graphics: #7656E8;
   --au-accent-logos: #D99A26;
   --au-accent-draw: #2BB673;
@@ -68,8 +68,18 @@
   --au-thumb-border: rgba(255, 255, 255, .38);
   --au-format-paper: #F8F6F2; --au-format-border: rgba(255, 255, 255, .36);
   /* Maquettes v4.1 — Aurora signature and screen surfaces. */
-  --au-grad-types: linear-gradient(100deg, #47D6FB, #3195FB 25%, #A452F9 55%, #FA78BD 80%, #FBB154);
-  --au-grad-headline: linear-gradient(100deg, #47D6FB, #3195FB 22%, #A452F9 50%, #FA78BD 76%, #FBB154);
+  --au-aurora-cyan: #47D6FB;
+  --au-aurora-azure: #3195FB;
+  --au-aurora-blue: #365FF7;
+  --au-aurora-indigo: #6648F7;
+  --au-aurora-violet: #A452F9;
+  --au-aurora-magenta: #DA62F7;
+  --au-aurora-pink: #FA78BD;
+  --au-aurora-orange: #FBB154;
+  /* Canonical Aurora signature from the v4.1 identity sheet: cyan → azur → indigo → violet → rose → orange. */
+  --au-grad-aurora: linear-gradient(100deg, var(--au-aurora-cyan) 0%, var(--au-aurora-azure) 20%, var(--au-aurora-indigo) 42%, var(--au-aurora-violet) 58%, var(--au-aurora-pink) 80%, var(--au-aurora-orange) 100%);
+  --au-grad-types: var(--au-grad-aurora);
+  --au-grad-headline: var(--au-grad-aurora);
   --au-mesh: radial-gradient(60% 46% at -4% -6%, rgba(71, 214, 251, .55), transparent 66%), radial-gradient(54% 44% at 108% 4%, rgba(102, 72, 247, .38), transparent 70%), radial-gradient(70% 40% at 0% 52%, rgba(164, 82, 249, .55), transparent 68%), radial-gradient(70% 40% at 6% 100%, rgba(250, 120, 189, .45), transparent 66%), radial-gradient(50% 30% at 30% 118%, rgba(251, 177, 84, .34), transparent 70%), #0A0A22;
   --au-inset: #08080D;
   --au-input: #000000;
@@ -195,7 +205,7 @@
   --au-hover-glass: rgba(255, 255, 255, .10);
   --au-raillink-active-border: rgba(255, 255, 255, .24);
   --au-raillink-active-shadow: 0 8px 22px -8px rgba(10, 10, 40, .70), inset 0 1px 0 rgba(255, 255, 255, .28);
-  --au-prompt-grad: linear-gradient(100deg, #47D6FB, #3195FB 20%, #6648F7 42%, #A452F9 58%, #FA78BD 80%, #FBB154);
+  --au-prompt-grad: var(--au-grad-aurora);
   --au-prompt-bg: #0B0B12;
   --au-menu-muted: rgba(255, 255, 255, .78);
   --au-card-muted: rgba(255, 255, 255, .72);

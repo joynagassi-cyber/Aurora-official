@@ -11,7 +11,7 @@ Les endpoints `/api/copilotkit` et `/api/agnes/background` sont désactivés en 
 - L’espace affiche « Workspace / Aurora » ; les références d’exemple et initiales fictives ont été supprimées. Le logo transparent Aurora issu de Drive est utilisé dans le shell.
 - Les 27 sources v4.1 sont archivées dans `design/maquettes-v4.1-sources/`.
 - Déclinaisons PNG/WebP, favicon, Apple touch icon et icônes PWA standard/maskable dans `public/assets/brand/`; détails dans son `README.md`. La source étant raster, aucun faux SVG n’a été créé.
-- Tokens de thème sombre, mesh, panneaux inset/verre et gradient signature `--au-grad-types`; six types dans l’ordre du menu définis dans `creation-types.json` et SVG outline groupés dans `Icon.tsx`.
+- Tokens de thème sombre, mesh, panneaux inset/verre et gradient signature canonique `--au-grad-aurora` (cyan → azur → indigo → violet → rose → orange); palette complète de huit couleurs issue de la planche v4.1. Six types dans l’ordre du menu définis dans `creation-types.json` et SVG outline groupés dans `Icon.tsx`.
 - Sous-navigation/recherche de Projets, suppression des numéros de section et liens « Voir tout », marqueurs « (simulé) » pour les projets de démonstration.
 
 ## Vérifications exécutées
