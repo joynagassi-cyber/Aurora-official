@@ -18,7 +18,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.mjs'],
-    languageOptions: { ecmaVersion: 2022, globals: { ...globals.node } },
+    files: ['scripts/**/*.mjs', 'server/**/*.{mjs,mts}'],
+    languageOptions: { ecmaVersion: 2022, globals: { ...globals.node, ...globals.browser } },
   },
 )

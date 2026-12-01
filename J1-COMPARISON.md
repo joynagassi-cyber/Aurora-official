@@ -1,42 +1,38 @@
 # J1 — comparaison des vues aux maquettes v4.1
 
-Références locales : `design/maquettes-v4.1-sources/` (27 fichiers HTML + `INDEX.md`). La comparaison ci-dessous porte sur les structures et règles CSS des HTML sources et sur les composants de l’application. Elle **n’est pas une comparaison de captures rendues** : aucun navigateur automatisé n’est installé dans l’environnement et aucune capture côte à côte n’a été produite.
+Références locales : `design/maquettes-v4.1-sources/` (27 HTML + `INDEX.md`). La comparaison ci-dessous porte sur structures et styles sources; ce n’est pas une comparaison de captures rendues. Aucun navigateur de capture n’est installé dans l’environnement.
 
 ## Accueil — `03-Accueil-desktop.html` et `20-Mobile-Accueil.html`
 
-- **Maquette :** shell Aurora sur fond mesh, rail de 88 px, panneau intérieur noir avec bordure/liseré et ombre ; titre centré au dégradé Aurora ; champ de demande au contour dégradé ; points de départ organisés en quatre groupes ; section « Reprendre ».
-- **Implémenté dans cette correction :** tokens partagés pour le mesh, le panneau inset, le gradient signature, le rail et l’échelle de tailles ; panneau de contenu desktop et rail alignés sur les dimensions visibles ; titre gradient ; champ de demande plus proche du motif source ; retrait du breadcrumb `Aurora / Workspace`, de l’aide redondante, de la numérotation `01`/`02` et des liens « Voir tout » ; raccourcis limités aux six types du hub, issus du registre.
-- **Écart restant :** le contenu des points de départ reste une grille simple de types plutôt que les quatre groupes interactifs exacts de la maquette ; la disposition mobile n’a pas été vérifiée en navigateur ni capturée.
+- **Maquette :** shell Aurora sur mesh, rail 88 px, panneau intérieur noir avec bordure/liseré et ombre ; titre gradient ; prompt avec contour gradient ; points de départ regroupés ; section « Reprendre ».
+- **Implémenté :** tokens mesh/inset/gradient, rail/panneau ajustés, titre gradient, prompt, retrait du breadcrumb redondant, numéros `01`/`02` et « Voir tout »; raccourcis six types via registre.
+- **Écart restant :** points de départ sous forme de grille générique plutôt que quatre groupes interactifs ; le mobile n’a pas été comparé visuellement.
 
-## Hub Projets — `04-Hub-Projets.html`
+## Projets — `04-Hub-Projets.html`
 
-- **Maquette :** sous-navigation Projets de 232 px, recherche, titre « Récents », filtres, vignettes 140 px et menu Créer ancré près du rail. Le menu contient d’abord le champ agent, ensuite « OU CHOISISSEZ UN TYPE », six types distincts puis « Ou partir d’un modèle → ».
-- **Implémenté dans cette correction :** sous-navigation Projets, recherche réelle sur le titre, filtres construits depuis les six ID ordonnés dans `creation-types.json`, menu Créer accessible ouvert par l’action du rail, ordre et structure demandés, lien Modèles, menu de six choix avec LogoMotion et Animation distincts. Les pastilles de types utilisent `--au-grad-types` sur la base sombre demandée. Filtres, libellés et ordre utilisent le registre ; textes d’interface FR/EN sont dans `i18n.json`.
-- **Écart restant :** le menu est déclenché par l’action Créer (il n’est pas affiché en permanence comme dans la capture-source) ; le contenu et le style des vignettes projets restent plus génériques que les exemples du HTML.
+- **Maquette :** sous-navigation 232 px, recherche, filtres et vignettes ; menu Créer avec champ agent d’abord, titre « OU CHOISISSEZ UN TYPE », six types distincts, puis lien modèles.
+- **Implémenté :** sous-navigation/recherche, types ordonnés depuis `creation-types.json`, menu accessible selon la structure demandée, dégradé signature sur fond sombre. « Workspace / Aurora » remplace l’espace d’exemple.
+- **Écart restant :** les vignettes et l’affichage de projets restent génériques; le menu s’ouvre par l’action Créer et non en permanence comme dans la capture-source.
 
-## Création mobile — `21-Mobile-Creer.html`
+## Menu mobile — `21-Mobile-Creer.html`
 
-- **Maquette :** menu/modal mobile et points de création réorganisés pour petit écran.
-- **Implémenté dans cette correction :** menu adaptatif en panneau inférieur, voile de fond, fermeture par Échap et clic extérieur, boucle de focus mobile et retour du focus ; le champ agent est le premier contrôle, puis les six types et le lien modèles.
-- **Écart restant :** aucune comparaison par capture à la largeur mobile de référence ; les dimensions exactes et les comportements tactiles demandent un passage navigateur.
+- **Implémenté :** panneau inférieur, voile, fermeture Échap/clic extérieur, focus trap mobile et retour du focus.
+- **Écart restant :** aucune capture comparée à la largeur de référence; dimensions tactiles à valider dans un navigateur.
 
-## Choisir un modèle — `05-Choisir-un-modele-desktop.html`
+## Modèles — `05-Choisir-un-modele-desktop.html`
 
-- **Maquette :** vue de sélection de modèles et de catégories, distincte du catalogue de formats.
-- **État actuel :** `/modeles` affiche encore le catalogue de formats du registre. Son breadcrumb numéroté a été retiré et son libellé workspace corrigé.
-- **Écart restant :** la page n’est pas encore reproduite depuis la maquette `05`; ne pas la considérer comme validée visuellement.
+`/modeles` présente toujours le catalogue de formats du registre et non la composition de sélection de modèles de la source `05`. Le breadcrumb numéroté a été retiré. **Écart visuel majeur restant.**
 
 ## Marque — `01-Details-de-marque.html`
 
-- **Maquette :** détails de la signature (dégradé et couleurs), du halo du logo, de la typographie et des effets verre.
-- **État actuel :** `/marque` garde une présentation de kit de marque en cartes et états « bientôt ». La numérotation parasite a été retirée et le shell global a été rapproché de la source.
-- **Écart restant :** la composition de la vue ne correspond pas encore aux quatre panneaux de la maquette `01`; à corriger/valider avant validation visuelle générale de J1.
+La source montre les panneaux signature/couleurs, halo du logo, typographie et effets verre. `/marque` conserve une grille de cartes du kit de marque. **Écart visuel majeur restant.** Le logo Aurora issu de Drive est maintenant intégré au shell, favicon et icônes PWA; exports sous `public/assets/brand/`.
 
-## Système et registre — `00-Systeme-de-navigation.html`, `02-identite-et-degrade.html`
+## Après fusion de main
 
-- **Implémenté :** `Icon.tsx` regroupe les SVG inline, traits outline en 1.8 et extrémités/jonctions arrondies ; gradients et dimensions répétées sont centralisés dans `tokens.css` ; menu et raccourcis synchronisés avec `creation-types.json` ; étiquette workspace « Workspace / Aurora » ; les exemples de projets seed portent `data-simulated="true"` et un libellé traduit « (simulé) ».
-- **Écart restant :** l’asset Aurora depuis Drive est maintenant intégré au rail, à l’en-tête mobile, au favicon et aux icônes PWA. Les exports multi-tailles figurent sous `public/assets/brand/`; il reste à vérifier leur rendu dans un navigateur et dans les captures comparatives.
+- Le choix de résolution est de garder le shell J1 à `/` ; `/studio` et `/creer` ouvrent le Studio Canvas préexistant sur `main`. `/butterfly` isole l’avatar et présente ses états/journal comme simulés.
+- `/api/copilotkit` et `/api/agnes/background` sont bloqués à `503` dans Vite et le serveur de production tant que l’authentification et les quotas par utilisateur ne sont pas implémentés.
+- L’éditeur J1 `/e/:typeId/:projectId` reste une vue provisoire.
 
-## Décision J1
+## Décision
 
-Les corrections structurelles demandées au sujet du workspace, du thème, du gradient d’icônes, des icônes outline, de la langue par défaut, du menu Créer et des ajouts `01`/`View all` ont été appliquées. **J1 n’est pas déclaré visuellement validé** : les vues Modèles et Marque restent éloignées de leurs références et aucune capture côte à côte ni vérification visuelle réelle en navigateur n’a été exécutée. Aucun travail J2 ne doit commencer avant ce contrôle et la résolution des écarts listés.
+Le workspace, thème, gradient, icônes, locale initiale, menu Créer et retraits des ajouts non maquettés ont été traités structurellement. **J1 n’est pas visuellement validé** : Modèles/Marque s’écartent des sources; captures côte à côte, tests clavier et vérification interactive FR/EN restent à faire.
