@@ -1,0 +1,12 @@
+{
+  "$schema_version": 1,
+  "comment": "Lieux du rail (N1). Stables. Le bouton Créer est une ACTION, pas un lieu.",
+  "createAction": { "id": "create", "label": { "fr": "Créer", "en": "Create" }, "icon": "plus", "shortcut": "c" },
+  "places": [
+    { "id": "home", "route": "/", "icon": "home", "label": { "fr": "Accueil", "en": "Home" } },
+    { "id": "projects", "route": "/projets", "icon": "folder", "label": { "fr": "Projets", "en": "Projects" } },
+    { "id": "templates", "route": "/modeles", "icon": "grid", "label": { "fr": "Modèles", "en": "Templates" } },
+    { "id": "brand", "route": "/marque", "icon": "brand", "label": { "fr": "Marque", "en": "Brand" } }
+  ],
+  "mobileTabbar": ["home", "projects", "create", "templates", "brand"]
+}

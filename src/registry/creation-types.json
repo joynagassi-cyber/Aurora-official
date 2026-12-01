@@ -1,0 +1,279 @@
+{
+  "$schema_version": 1,
+  "comment": "Types de création du menu Créer. editor.kind pilote le chrome d'éditeur : canvas | timeline.",
+  "types": [
+    {
+      "id": "graphics",
+      "icon": "image",
+      "accent": "#7656E8",
+      "status": "active",
+      "wave": "A",
+      "usesFormats": true,
+      "editor": {
+        "kind": "canvas"
+      },
+      "name": {
+        "fr": "Visuel",
+        "en": "Graphic"
+      },
+      "menu": {
+        "fr": "Visuel",
+        "en": "Graphic"
+      },
+      "desc": {
+        "fr": "Visuel pour l’impression ou les réseaux",
+        "en": "Graphics for print or social media"
+      }
+    },
+    {
+      "id": "logos",
+      "icon": "brand",
+      "accent": "#D99A26",
+      "status": "active",
+      "wave": "B",
+      "editor": {
+        "kind": "canvas"
+      },
+      "name": {
+        "fr": "Logo",
+        "en": "Logo"
+      },
+      "menu": {
+        "fr": "Logos",
+        "en": "Logos"
+      },
+      "desc": {
+        "fr": "Logo, couleurs et polices",
+        "en": "Logo, colors, and fonts"
+      },
+      "starts": [
+        {
+          "id": "logo-sq",
+          "name": {
+            "fr": "Logo (carré)",
+            "en": "Logo (square)"
+          },
+          "w": 1080,
+          "h": 1080,
+          "unit": "px"
+        },
+        {
+          "id": "logo-wide",
+          "name": {
+            "fr": "Logo horizontal",
+            "en": "Horizontal logo"
+          },
+          "w": 1600,
+          "h": 600,
+          "unit": "px"
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "icon": "montage",
+      "accent": "#B6552B",
+      "status": "active",
+      "wave": "C",
+      "editor": {
+        "kind": "timeline",
+        "defaultDuration": 10
+      },
+      "name": {
+        "fr": "Vidéo",
+        "en": "Video"
+      },
+      "menu": {
+        "fr": "Montage",
+        "en": "Video editing"
+      },
+      "desc": {
+        "fr": "Montage simple, étape par étape",
+        "en": "Simple, step-by-step editing"
+      },
+      "starts": [
+        {
+          "id": "vid-16-9",
+          "name": {
+            "fr": "Vidéo paysage",
+            "en": "Landscape video"
+          },
+          "w": 1920,
+          "h": 1080,
+          "unit": "px",
+          "duration": 10
+        },
+        {
+          "id": "vid-9-16",
+          "name": {
+            "fr": "Vidéo mobile",
+            "en": "Mobile video"
+          },
+          "w": 1080,
+          "h": 1920,
+          "unit": "px",
+          "duration": 10
+        }
+      ]
+    },
+    {
+      "id": "logomotion",
+      "icon": "logomotion",
+      "accent": "#E8566E",
+      "status": "active",
+      "wave": "C",
+      "editor": {
+        "kind": "timeline",
+        "defaultDuration": 6
+      },
+      "name": {
+        "fr": "LogoMotion",
+        "en": "LogoMotion"
+      },
+      "menu": {
+        "fr": "LogoMotion",
+        "en": "LogoMotion"
+      },
+      "desc": {
+        "fr": "Logo animé, stings, révélations",
+        "en": "Animated logos, stings, reveals"
+      },
+      "starts": [
+        {
+          "id": "lm-16-9",
+          "name": {
+            "fr": "Logo animé 16:9 · 6 s",
+            "en": "Animated logo 16:9 · 6s"
+          },
+          "w": 1920,
+          "h": 1080,
+          "unit": "px",
+          "duration": 6
+        }
+      ]
+    },
+    {
+      "id": "animation",
+      "icon": "film",
+      "accent": "#6A3FB8",
+      "status": "active",
+      "wave": "C",
+      "editor": {
+        "kind": "timeline",
+        "defaultDuration": 8
+      },
+      "name": {
+        "fr": "Animation",
+        "en": "Animation"
+      },
+      "menu": {
+        "fr": "Animation",
+        "en": "Animation"
+      },
+      "desc": {
+        "fr": "Animer du texte et des formes",
+        "en": "Animate text and shapes"
+      },
+      "starts": [
+        {
+          "id": "anim-16-9",
+          "name": {
+            "fr": "Scène animée 16:9",
+            "en": "Animated scene 16:9"
+          },
+          "w": 1920,
+          "h": 1080,
+          "unit": "px",
+          "duration": 8
+        }
+      ]
+    },
+    {
+      "id": "interfaces",
+      "icon": "uiux",
+      "accent": "#2B8FB6",
+      "status": "active",
+      "wave": "D",
+      "editor": {
+        "kind": "canvas"
+      },
+      "name": {
+        "fr": "Maquette",
+        "en": "Mockup"
+      },
+      "menu": {
+        "fr": "Interfaces",
+        "en": "Interfaces"
+      },
+      "desc": {
+        "fr": "Écrans d’application ou de site",
+        "en": "App or website screens"
+      },
+      "starts": [
+        {
+          "id": "ui-mobile",
+          "name": {
+            "fr": "Écran mobile",
+            "en": "Mobile screen"
+          },
+          "w": 390,
+          "h": 844,
+          "unit": "px"
+        },
+        {
+          "id": "ui-desktop",
+          "name": {
+            "fr": "Écran desktop",
+            "en": "Desktop screen"
+          },
+          "w": 1440,
+          "h": 1024,
+          "unit": "px"
+        }
+      ]
+    },
+    {
+      "id": "draw",
+      "icon": "vector",
+      "accent": "#2BB673",
+      "status": "active",
+      "wave": "B",
+      "editor": {
+        "kind": "canvas"
+      },
+      "name": {
+        "fr": "Dessin",
+        "en": "Drawing"
+      },
+      "menu": {
+        "fr": "Dessin",
+        "en": "Draw"
+      },
+      "desc": {
+        "fr": "Vecteurs libres, illustration",
+        "en": "Freeform vectors, illustration"
+      },
+      "starts": [
+        {
+          "id": "draw-free",
+          "name": {
+            "fr": "Toile libre",
+            "en": "Freeform canvas"
+          },
+          "w": 1920,
+          "h": 1080,
+          "unit": "px",
+          "infinite": true
+        }
+      ]
+    }
+  ],
+  "createMenuTypeIds": [
+    "graphics",
+    "logos",
+    "video",
+    "logomotion",
+    "animation",
+    "interfaces"
+  ]
+}

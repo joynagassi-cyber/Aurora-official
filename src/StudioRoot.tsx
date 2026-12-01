@@ -1,7 +1,7 @@
 import { CopilotKitProvider } from '@copilotkit/react-core/v2';
 import { standardUI, type GenerativeUITheme } from '@copilotkit/react-core/v2/generative-ui';
 import '@copilotkit/react-core/v2/styles.css';
-import App from './App';
+import App from './StudioApp';
 import './style.css';
 import './studio.css';
 

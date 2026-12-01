@@ -1,25 +1,12 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
-import { createCopilotRuntimeHandler } from '@copilotkit/runtime/v2';
-import { createCopilotNodeHandler } from '@copilotkit/runtime/v2/node';
-import { createAuroraCopilotRuntime, generateAgnesBackground } from './agnes-agent.mjs';
 import { getIconifyAsset, permitDesignAssetRequest, searchDesignAssets } from './design-assets.mjs';
 
 const host = '0.0.0.0';
 const port = Number.parseInt(process.env.PORT || '3000', 10);
-const apiPath = '/api/copilotkit';
 const distDirectory = resolve(process.cwd(), 'dist');
 const indexFile = resolve(distDirectory, 'index.html');
-const agnesApiKey = process.env.AGNES_API_KEY?.trim();
-const copilotHandler = agnesApiKey
-  ? createCopilotNodeHandler(createCopilotRuntimeHandler({
-      runtime: createAuroraCopilotRuntime(agnesApiKey),
-      basePath: apiPath,
-      activateChannels: false,
-    }))
-  : null;
-const backgroundRequests = new Map();
 
 if (!existsSync(indexFile)) {
   console.error('Missing dist/index.html. Run the production build before starting Aurora.');
@@ -63,18 +50,6 @@ async function readJson(request, maxBytes = 16_000) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-function permitBackgroundRequest(request) {
-  const key = request.socket.remoteAddress || 'unknown';
-  const now = Date.now();
-  const current = backgroundRequests.get(key);
-  if (!current || now - current.startedAt > 60_000) {
-    backgroundRequests.set(key, { startedAt: now, count: 1 });
-    return true;
-  }
-  if (current.count >= 3) return false;
-  current.count += 1;
-  return true;
-}
 
 function serveFile(request, response, filename, pathname) {
   const details = statSync(filename);
@@ -103,14 +78,12 @@ const server = createServer((request, response) => {
   }
 
   if (pathname === '/healthz') {
-    sendJson(response, 200, {
-      status: 'ok',
-      runtime: 'copilotkit',
-      provider: 'agnes',
-      providerConfigured: Boolean(agnesApiKey),
-      chatModel: 'agnes-3.0-flash',
-      imageModel: 'agnes-image-2.1-flash',
-    });
+    sendJson(response, 200, { status: 'ok', runtime: 'disabled', providerConfigured: false });
+    return;
+  }
+
+  if (pathname === '/api/agnes/background' || pathname === '/api/copilotkit' || pathname.startsWith('/api/copilotkit/')) {
+    sendJson(response, 503, { error: 'Agnes endpoints are disabled until server-side authentication and per-user quotas are configured.' });
     return;
   }
 
@@ -158,64 +131,6 @@ const server = createServer((request, response) => {
     return;
   }
 
-  if (pathname === '/api/agnes/background') {
-    if (request.method !== 'POST') {
-      sendJson(response, 405, { error: 'Method not allowed.' });
-      return;
-    }
-    if (!agnesApiKey) {
-      sendJson(response, 503, { error: 'Agnes is unavailable: configure AGNES_API_KEY on the server.' });
-      return;
-    }
-    if (!permitBackgroundRequest(request)) {
-      sendJson(response, 429, { error: 'Background generation limit reached. Try again in one minute.' });
-      return;
-    }
-    void (async () => {
-      try {
-        const body = await readJson(request, 8_000_000);
-        if (typeof body.prompt !== 'string' || body.prompt.trim().length < 8 || body.prompt.length > 1600) {
-          sendJson(response, 400, { error: 'Prompt must contain 8–1600 characters.' });
-          return;
-        }
-        const validRatios = new Set(['1:1', '3:4', '4:3', '16:9', '9:16', '2:3', '3:2', '21:9']);
-        if (!validRatios.has(body.ratio)) {
-          sendJson(response, 400, { error: 'Unsupported poster ratio.' });
-          return;
-        }
-        if (body.foregroundDataUri !== undefined && (typeof body.foregroundDataUri !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.foregroundDataUri) || body.foregroundDataUri.length > 7_500_000)) {
-          sendJson(response, 400, { error: 'Invalid or oversized foreground preview.' });
-          return;
-        }
-        const result = await generateAgnesBackground({
-          apiKey: agnesApiKey,
-          prompt: body.prompt,
-          ratio: body.ratio,
-          foregroundDataUri: body.foregroundDataUri,
-        });
-        sendJson(response, 200, result);
-      } catch (error) {
-        const message = error instanceof Error ? error.message : 'Agnes background generation failed.';
-        const clientError = message.includes('too large') || message.includes('JSON');
-        sendJson(response, clientError ? 400 : 502, { error: message });
-      }
-    })();
-    return;
-  }
-
-  if (pathname === apiPath || pathname.startsWith(`${apiPath}/`)) {
-    if (!copilotHandler) {
-      sendJson(response, 503, { error: 'Agnes AI is not configured. Add AGNES_API_KEY to the server environment.' });
-      return;
-    }
-    void copilotHandler(request, response).catch(() => {
-      console.error('[CopilotKit] Agnes request failed.');
-      if (!response.headersSent) sendJson(response, 502, { error: 'Agnes chat request failed.' });
-      else response.destroy();
-    });
-    return;
-  }
-
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     sendJson(response, 405, { error: 'Method not allowed.' });
     return;
@@ -243,7 +158,7 @@ const server = createServer((request, response) => {
 
 server.listen(port, host, () => {
   console.log(`Aurora listening on ${host}:${port}`);
-  console.log(`Agnes runtime configured: ${Boolean(agnesApiKey)} (chat: agnes-3.0-flash, image: agnes-image-2.1-flash)`);
+  console.log('Agnes runtime disabled pending server-side authentication and per-user quotas.');
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

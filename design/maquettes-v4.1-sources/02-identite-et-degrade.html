@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<title>Aurora — identité et dégradé</title>
+<script src="3125bfb8-673d-4d66-8d19-dbae3558d31c"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("eb536af8-14c7-4dd5-b869-61ce095c7214") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("7784cebd-131d-4272-b8f0-46f1b262f8e3") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("938dccc4-e4a4-4799-bdc2-0539387a95cf") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("c00920f6-60cd-484a-a9cf-ab3ca3f2f1be") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("2d445d7e-544e-4a35-aa35-8de190c61f46") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("6b9eee7d-d138-4877-9324-e73ad320115a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("ba59a41c-12cc-4a6f-bf61-b3d58e39788f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("eb536af8-14c7-4dd5-b869-61ce095c7214") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("7784cebd-131d-4272-b8f0-46f1b262f8e3") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("938dccc4-e4a4-4799-bdc2-0539387a95cf") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("c00920f6-60cd-484a-a9cf-ab3ca3f2f1be") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("2d445d7e-544e-4a35-aa35-8de190c61f46") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("6b9eee7d-d138-4877-9324-e73ad320115a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("ba59a41c-12cc-4a6f-bf61-b3d58e39788f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("eb536af8-14c7-4dd5-b869-61ce095c7214") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("7784cebd-131d-4272-b8f0-46f1b262f8e3") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("938dccc4-e4a4-4799-bdc2-0539387a95cf") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("c00920f6-60cd-484a-a9cf-ab3ca3f2f1be") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("2d445d7e-544e-4a35-aa35-8de190c61f46") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("6b9eee7d-d138-4877-9324-e73ad320115a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("ba59a41c-12cc-4a6f-bf61-b3d58e39788f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("eb536af8-14c7-4dd5-b869-61ce095c7214") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("7784cebd-131d-4272-b8f0-46f1b262f8e3") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("938dccc4-e4a4-4799-bdc2-0539387a95cf") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("c00920f6-60cd-484a-a9cf-ab3ca3f2f1be") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("2d445d7e-544e-4a35-aa35-8de190c61f46") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("6b9eee7d-d138-4877-9324-e73ad320115a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("ba59a41c-12cc-4a6f-bf61-b3d58e39788f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#000000;color:#F5F5FA}
+*{box-sizing:border-box}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:800px;background:#000000}
+.sd{padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.lg{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;padding:0 10px 14px}
+.lg i{width:30px;height:30px;flex:none;background:url("0dafe678-cd4c-4d3b-8ef9-e5e9371daed9") center/contain no-repeat;display:inline-block;filter:drop-shadow(0 0 10px rgba(102,72,247,.45))}
+.nv{display:flex;align-items:center;padding:10px 12px;border-radius:10px;color:#A3A3B8;font-size:14px;min-height:44px}
+.nv.on{background:#1D1D2E;color:#F5F5FA;font-weight:600}
+.h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8E8EA8;padding:14px 12px 4px}
+.pn{margin:10px 10px 10px 0;background:#08080D;border:1px solid #23233A;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.cd{background:#12121B;border-radius:14px;padding:16px}
+.bt{background:linear-gradient(110deg,#365FF7,#6648F7 55%,#9448F2);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 14px Inter,sans-serif;min-height:44px}
+.bg{background:#12121B;color:#F5F5FA;border:1px solid #23233A;border-radius:10px;padding:10px 14px;font:500 14px Inter,sans-serif;min-height:44px}
+.gt{background:linear-gradient(100deg,#47D6FB,#3195FB 22%,#A452F9 50%,#FA78BD 76%,#FBB154);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.mu{color:#A3A3B8}
+.ch{display:inline-block;padding:3px 10px;border-radius:99px;background:#1D1D2E;font-size:12px;color:#D6D6F5}
+.ip{flex:1;min-height:44px;background:#000000;color:#F5F5FA;border:1px solid #23233A;border-radius:12px;padding:0 14px;font:14px Inter,sans-serif}
+.ip::placeholder{color:#8E8EA8}
+.wb{border:1px dashed #5C5C85;border-radius:12px;padding:10px;background:#12121B;font-size:13px}
+.sel{outline:3px solid #8B8BFF;outline-offset:2px}
+.tp{background:radial-gradient(70% 220% at 15% 0%,rgba(49,149,251,0.26),transparent 70%),radial-gradient(70% 220% at 88% 0%,rgba(250,120,189,0.18),transparent 72%);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid #23233A;flex-wrap:wrap}
+.pill{display:flex;gap:2px;background:#000000;border-radius:10px;padding:3px}
+.pill span{padding:8px 12px;border-radius:8px;font-size:13px;color:#A3A3B8}
+.pill .on{background:#1D1D2E;color:#F5F5FA;font-weight:700}
+:root{--au-cyan:#47D6FB;--au-azure:#3195FB;--au-blue:#365FF7;--au-indigo:#6648F7;--au-violet:#A452F9;--au-magenta:#DA62F7;--au-pink:#FA78BD;--au-orange:#FBB154;--au-grad:linear-gradient(100deg,#47D6FB,#3195FB 20%,#6648F7 42%,#A452F9 58%,#FA78BD 80%,#FBB154);--au-grad-text:linear-gradient(100deg,#47D6FB,#3195FB 22%,#A452F9 50%,#FA78BD 76%,#FBB154);--au-grad-btn:linear-gradient(110deg,#365FF7,#6648F7 55%,#9448F2)}
+
+.b-grid{display:grid;grid-template-columns:360px 1fr;gap:24px;padding:36px 40px;min-height:800px;background:radial-gradient(60% 40% at 22% 0%,rgba(49,149,251,.26),transparent 70%),radial-gradient(55% 40% at 80% 0%,rgba(250,120,189,.18),transparent 72%),#000}
+.b-logo{background:#08080D;border:1px solid #23233A;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.b-logo img{width:280px;height:280px;filter:drop-shadow(0 0 28px rgba(102,72,247,.45))}
+.b-bar{height:64px;border-radius:14px;background:linear-gradient(100deg,#47D6FB,#3195FB 20%,#6648F7 42%,#A452F9 58%,#FA78BD 80%,#FBB154)}
+.b-sw{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 12px;margin-top:16px}
+.b-use{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.b-use .cd{display:flex;flex-direction:column;gap:10px;min-height:150px}
+.b-h{font-size:15px;margin:0 0 12px;font-weight:600}
+</style>
+</helmet>
+<div class="b-grid">
+<aside class="b-logo"><img src="b766086d-78c0-457c-ae9b-f6aebb531c39" alt="Logo Aurora : papillon en dégradé"><div class="gt" style="font-size:34px;font-weight:700">Aurora</div><div class="mu" style="font-size:13px;max-width:260px">Créer avec un agent, du premier brouillon à la version finale.</div></aside>
+<main style="display:flex;flex-direction:column;gap:26px">
+<header><div class="mu" style="font-size:13px">Identité · proposition</div><h1 class="gt" style="margin:4px 0 8px;font-size:34px">Le dégradé d’Aurora</h1><p class="mu" style="margin:0;font-size:14px;max-width:620px">Il est tiré des couleurs du papillon : du cyan à l’orange, en passant par l’indigo et le violet. Le fond reste noir OLED pur.</p></header>
+<section><div class="b-bar"></div><div class="b-sw"><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#47D6FB;flex:none"></span><div><div style="font-size:13px;font-weight:600">Cyan</div><div class="mu" style="font-size:12px">#47D6FB</div></div></div><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#3195FB;flex:none"></span><div><div style="font-size:13px;font-weight:600">Azur</div><div class="mu" style="font-size:12px">#3195FB</div></div></div><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#365FF7;flex:none"></span><div><div style="font-size:13px;font-weight:600">Bleu</div><div class="mu" style="font-size:12px">#365FF7</div></div></div><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#6648F7;flex:none"></span><div><div style="font-size:13px;font-weight:600">Indigo</div><div class="mu" style="font-size:12px">#6648F7</div></div></div><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#A452F9;flex:none"></span><div><div style="font-size:13px;font-weight:600">Violet</div><div class="mu" style="font-size:12px">#A452F9</div></div></div><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#DA62F7;flex:none"></span><div><div style="font-size:13px;font-weight:600">Magenta</div><div class="mu" style="font-size:12px">#DA62F7</div></div></div><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#FA78BD;flex:none"></span><div><div style="font-size:13px;font-weight:600">Rose</div><div class="mu" style="font-size:12px">#FA78BD</div></div></div><div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:99px;background:#FBB154;flex:none"></span><div><div style="font-size:13px;font-weight:600">Orange</div><div class="mu" style="font-size:12px">#FBB154</div></div></div></div></section>
+<section><h2 class="b-h">Où il apparaît dans l’interface</h2><div class="b-use">
+<div class="cd"><span class="ch" style="align-self:flex-start">Bouton principal</span><button class="bt" style="align-self:flex-start">Nouveau projet</button><div class="mu" style="font-size:12px">Bleu, indigo, violet. Texte blanc, contraste calculé d’au moins 4,7:1.</div></div>
+<div class="cd"><span class="ch" style="align-self:flex-start">Titres</span><div class="gt" style="font-size:20px;font-weight:700;line-height:1.2">Que voulez-vous créer ?</div><div class="mu" style="font-size:12px">Cyan, violet, orange, sans l’indigo foncé pour rester lisible sur noir (au moins 5:1, calculé).</div></div>
+<div class="cd"><span class="ch" style="align-self:flex-start">Halo en haut d’écran</span><div style="height:48px;border-radius:10px;background:radial-gradient(70% 160% at 25% 0%,rgba(49,149,251,.45),transparent 70%),radial-gradient(60% 160% at 80% 0%,rgba(250,120,189,.32),transparent 72%),#000"></div><div class="mu" style="font-size:12px">Deux lueurs, bleue à gauche et rose à droite.</div></div>
+<div class="cd"><span class="ch" style="align-self:flex-start">Champ de l’agent</span><div style="padding:1px;border-radius:28px;background:linear-gradient(100deg,#47D6FB,#3195FB 20%,#6648F7 42%,#A452F9 58%,#FA78BD 80%,#FBB154)"><div style="background:#000;border-radius:27px;padding:11px 16px;font-size:13px;color:#8E8EA8">Décrivez une idée à l’agent…</div></div><div class="mu" style="font-size:12px">Contour fin en dégradé complet.</div></div>
+</div></section>
+<section class="mu" style="font-size:13px;max-width:760px">Proposition d’usage : le dégradé complet reste réservé aux moments de marque (logo, titres, halo, contour de l’agent). Le texte courant reste blanc, et les boutons gardent la famille indigo pour que l’action principale se repère vite.</section>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800}}">
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+
+
+
+</body></html>

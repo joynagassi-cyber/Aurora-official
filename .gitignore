@@ -1,7 +1,10 @@
 node_modules/
 dist/
+google_drive/
+coverage/
+*.local
+*.tsbuildinfo
+.DS_Store
 .env
 .env.*
 !.env.example
-*.local
-.DS_Store

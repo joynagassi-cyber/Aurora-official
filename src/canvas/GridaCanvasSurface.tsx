@@ -98,7 +98,7 @@ export function GridaCanvasSurface({ document, svgRef, onReady }: GridaSurfacePr
     const svg = svgRef.current;
     if (!scene || !svg) return;
     if (document.background.image || document.layers.some((layer) => layer.kind === 'image')) {
-      onReady(false);
+      readyCallbackRef.current(false);
       return;
     }
     try {
@@ -107,10 +107,10 @@ export function GridaCanvasSurface({ document, svgRef, onReady }: GridaSurfacePr
       scene.loadSceneGrida(bytes);
       scene.resize(document.width, document.height);
       scene.redraw();
-      onReady(true);
+      readyCallbackRef.current(true);
     } catch (error) {
       console.warn('Grida could not render this poster; using native SVG rendering.', error);
-      onReady(false);
+      readyCallbackRef.current(false);
     }
   }, [document, svgRef]);
 

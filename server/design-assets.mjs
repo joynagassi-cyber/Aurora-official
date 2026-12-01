@@ -46,7 +46,7 @@ function validateQuery(query) {
   return normalized;
 }
 
-function cached(key, ttl) {
+function cached(key) {
   const value = cache.get(key);
   if (!value || value.expiresAt < Date.now()) {
     cache.delete(key);
@@ -122,7 +122,7 @@ export async function searchDesignAssets({ source = 'iconify', query, fetchImpl 
     url.searchParams.set('query', normalized);
     url.searchParams.set('limit', '32');
     const key = `iconify-search:${normalized.toLowerCase()}`;
-    const prior = cached(key, 5 * 60_000);
+    const prior = cached(key);
     if (prior) return prior;
     const data = await fetchJson(url.toString(), { fetchImpl });
     if (!Array.isArray(data.icons) || !data.collections || typeof data.collections !== 'object') {
@@ -155,7 +155,7 @@ export async function searchDesignAssets({ source = 'iconify', query, fetchImpl 
     const url = new URL('/', SVGL_API);
     url.searchParams.set('search', normalized);
     const key = `svgl-search:${normalized.toLowerCase()}`;
-    const prior = cached(key, 5 * 60_000);
+    const prior = cached(key);
     if (prior) return prior;
     const data = await fetchJson(url.toString(), { fetchImpl });
     if (!Array.isArray(data)) throw new Error('SVGL search response was not a list.');
