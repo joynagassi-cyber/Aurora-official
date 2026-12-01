@@ -106,6 +106,61 @@ export function createInitialDocument(): PosterDocument {
   });
 }
 
+const templateFormats: Record<string, { width: number; height: number; label: string }> = {
+  'poster-a3': { width: 794, height: 1123, label: 'A3 portrait' },
+  'ig-post': { width: 1080, height: 1080, label: 'Carré 1:1' },
+  story: { width: 1080, height: 1920, label: 'Story 9:16' },
+  'flyer-a5': { width: 420, height: 595, label: 'Flyer A5' },
+};
+
+export function createBlankFormatDocument(formatId: string): PosterDocument {
+  const format = templateFormats[formatId];
+  if (!format) return createInitialDocument();
+  return PosterDocumentSchema.parse({ ...createInitialDocument(), width: format.width, height: format.height, title: `Nouvelle affiche · ${format.label}` });
+}
+
+export function createTemplateDocument(templateId: string, formatId: string): PosterDocument {
+  const format = templateFormats[formatId];
+  const base = format ? createBlankFormatDocument(formatId) : createInitialDocument();
+  const { width, height } = base;
+  const margin = width * 0.09;
+  const textWidth = width - margin * 2;
+  const id = (name: string) => `${base.id}-${name}`;
+  const shape = (name: string, x: number, y: number, w: number, h: number, fill: string, shapeType: 'rect' | 'ellipse' = 'rect'): ShapeLayer => ({
+    id: id(name), name, kind: 'shape', role: 'decoration', shape: shapeType,
+    x, y, width: w, height: h, rotation: 0, opacity: 1, visible: true, locked: false,
+    fill, strokeWidth: 0, radius: shapeType === 'rect' ? Math.min(width * 0.012, 24) : 0,
+  });
+  const text = (name: string, value: string, y: number, size: number, color: string, role: TextLayer['role'], weight: TextLayer['fontWeight'] = 'medium'): TextLayer => {
+    const layer = makeTextLayer({ id: id(name), name, text: value, x: margin, y, fontSize: size, color });
+    return { ...layer, role, width: textWidth, height: size * 1.6, fontFamily: 'Inter, Arial, sans-serif', fontWeight: weight, lineHeight: 1.05, letterSpacing: role === 'title' ? -1.2 : 0 };
+  };
+  const presets: Record<string, { title: string; background: string; art: string; headline: string; subtitle: string; accent: string }> = {
+    event: { title: 'Affiche événement', background: '#ffffff', art: '#D9553A', headline: 'SOIRÉE\nCRÉATIVE', subtitle: 'Un rendez-vous pour les idées neuves', accent: '#D9553A' },
+    minimal: { title: 'Affiche minimaliste', background: '#F4EFE6', art: '#237A59', headline: 'FORMES\nSIMPLES', subtitle: 'Moins, mais mieux.', accent: '#237A59' },
+    type: { title: 'Affiche typographique', background: '#ffffff', art: '#1F2033', headline: 'LA VILLE\nEN LETTRES', subtitle: 'Une exposition de design graphique', accent: '#1F2033' },
+    photo: { title: 'Affiche photo', background: '#ffffff', art: '#5B5BF6', headline: 'NOUVELLE\nCOLLECTION', subtitle: 'La lumière change tout.', accent: '#5B5BF6' },
+  };
+  const preset = presets[templateId] ?? presets.event;
+  const top = height * 0.09;
+  const artHeight = height * 0.36;
+  const layers: PosterLayer[] = [
+    shape('Zone visuelle', margin, top, textWidth, artHeight, preset.art),
+    shape('Détail graphique', width * 0.64, top + artHeight * 0.2, width * 0.19, artHeight * 0.6, '#FBB154', 'ellipse'),
+    text('Titre', preset.headline, top + artHeight + height * 0.075, width * 0.078, '#1F2033', 'title', 'bold'),
+    text('Accroche', preset.subtitle, top + artHeight + height * 0.25, width * 0.027, '#555566', 'subtitle'),
+    text('Date', 'SAMEDI · 19H', height * 0.82, width * 0.024, preset.accent, 'date', 'bold'),
+    text('Lieu', 'PORTO-NOVO · BÉNIN', height * 0.87, width * 0.02, '#555566', 'place'),
+  ];
+  return PosterDocumentSchema.parse({
+    ...base,
+    id: id(`template-${templateId}`),
+    title: `${preset.title} · ${format?.label ?? 'Format personnalisé'}`,
+    background: { color: preset.background },
+    layers,
+  });
+}
+
 function migrateLegacyPoster(value: unknown): PosterDocument | null {
   if (!value || typeof value !== 'object') return null;
   const legacy = value as Record<string, unknown>;

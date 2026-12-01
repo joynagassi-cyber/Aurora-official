@@ -35,10 +35,11 @@ Références locales : `design/maquettes-v4.1-sources/` (27 HTML + `INDEX.md`). 
 
 ## Phase suivante — rapprochement des écrans Modèles et Marque
 
-- `/modeles` a été restructuré autour du sélecteur de modèles maqueté, avec filtres actifs, choix de ratio, prévisualisations stylisées et actions de navigation vers le Studio. Les visuels de cette grille sont des aperçus CSS, pas les modèles finaux; le choix de modèle n’est pas encore importé dans le canvas.
+- `/modeles` filtre maintenant les quatre modèles visuels selon la catégorie/sous-catégorie; les familles pas encore disponibles sont explicitement désactivées. Catégories et formats exposent leur état via `aria-pressed`.
+- Le choix du modèle et du format est transmis au Studio comme intention de démarrage, consommé par le canvas puis retiré de l’URL. Le modèle instancie des calques texte/formes éditables et les dimensions choisies (A3, carré, story ou A5); le choix vierge conserve le format et ouvre un canvas vide.
 - `/marque` présente le dégradé Aurora, ses cinq couleurs, deux traitements du logo, une hiérarchie Inter et des exemples de verre, en français et anglais avec une disposition responsive.
-- Vérifications après ces changements : registre PASS, lint PASS, 8 tests PASS, build PASS.
+- Vérifications après ces changements : registre, lint, tests et build PASS; chaque combinaison des 4 modèles × 4 formats a été validée contre le schéma du document canvas.
 
 ## Décision et validation restante
 
-Le workspace, thème, gradient, icônes, locale initiale, menu Créer et retraits des ajouts non maquettés ont été traités structurellement. Les écarts majeurs de composition Modèles/Marque ont été réduits, mais **J1 n’est toujours pas visuellement validé** : capture du navigateur, comparaison côte à côte, tests clavier et vérification interactive FR/EN/persistance restent à faire. `/modeles` reste une sélection d’aperçu; l’application d’un modèle au document du Studio n’est pas implémentée.
+Le workspace, thème, gradient, icônes, locale initiale, menu Créer et retraits des ajouts non maquettés ont été traités structurellement. L’application du modèle, les filtres et leur état accessible sont maintenant raccordés au canvas et aux contrôles. Les écarts majeurs de composition Modèles/Marque ont été réduits, mais **J1 n’est toujours pas visuellement validé** : capture du navigateur, comparaison côte à côte, tests clavier et vérification interactive FR/EN/persistance restent à faire.

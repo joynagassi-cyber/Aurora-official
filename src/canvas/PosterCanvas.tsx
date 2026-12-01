@@ -6,7 +6,7 @@ import {
   Redo2, Square, Trash2, Type, Undo2, Unlock, X,
 } from 'lucide-react';
 import {
-  createInitialDocument, makeTextLayer, PosterDocumentSchema, restoreDocument,
+  createBlankFormatDocument, createInitialDocument, createTemplateDocument, makeTextLayer, PosterDocumentSchema, restoreDocument,
 } from './model';
 import type { AssetLayer, PathLayer, PosterDocument, PosterLayer, TextLayer } from './model';
 import { CanvasColorField, CanvasNumberField, CanvasTextField } from './CanvasInspectorFields';
@@ -155,8 +155,10 @@ function PosterSvg({
   </svg>;
 }
 
-export default function PosterCanvas() {
-  const [document, setDocument] = useState<PosterDocument>(readDocument);
+export default function PosterCanvas({ formatId, templateId }: { formatId?: string; templateId?: string }) {
+  const [document, setDocument] = useState<PosterDocument>(() => templateId
+    ? createTemplateDocument(templateId, formatId ?? 'poster-a3')
+    : formatId ? createBlankFormatDocument(formatId) : readDocument());
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool>('select');
   const [saved, setSaved] = useState(true);
@@ -653,7 +655,7 @@ export default function PosterCanvas() {
       <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={handleFileChange} />
       <div className="canvas-view-controls">
         <div className="canvas-colors" aria-label="Couleur active">{PALETTE.map((color) => <button key={color} className={`color-dot ${currentColor === color ? 'active' : ''}`} style={{ background: color }} onClick={() => setLayerOrBackgroundColor(color)} aria-label={`Appliquer ${color} au calque actif ou au fond`} />)}<label className="color-add" title="Choisir une couleur personnalisée"><input type="color" aria-label="Couleur personnalisée" value={currentColor} onChange={(event) => setLayerOrBackgroundColor(event.target.value)} /><Plus size={13} /></label></div>
-        <label className="format-picker"><span>Format</span><select value={['520,720','1080,1920','1080,1350','1080,1080','1920,1080'].includes(`${document.width},${document.height}`) ? `${document.width},${document.height}` : 'custom'} onChange={(event) => { const [width, height] = event.target.value.split(',').map(Number); if (width && height) resizeCanvas(width, height); }}><option value="custom">Personnalisé</option><option value="520,720">Affiche portrait</option><option value="1080,1920">Story 9:16</option><option value="1080,1350">Post 4:5</option><option value="1080,1080">Carré 1:1</option><option value="1920,1080">Paysage 16:9</option></select></label>
+        <label className="format-picker"><span>Format</span><select value={['520,720','794,1123','420,595','1080,1920','1080,1350','1080,1080','1920,1080'].includes(`${document.width},${document.height}`) ? `${document.width},${document.height}` : 'custom'} onChange={(event) => { const [width, height] = event.target.value.split(',').map(Number); if (width && height) resizeCanvas(width, height); }}><option value="custom">Personnalisé</option><option value="520,720">Affiche portrait</option><option value="794,1123">Affiche A3 · 3:4</option><option value="420,595">Flyer A5</option><option value="1080,1920">Story 9:16</option><option value="1080,1350">Post 4:5</option><option value="1080,1080">Carré 1:1</option><option value="1920,1080">Paysage 16:9</option></select></label>
         <div className="zoom-controls"><button aria-label="Réduire le zoom" onClick={() => setZoom((value) => Math.max(60, value - 10))}>−</button><span>{zoom}%</span><button aria-label="Augmenter le zoom" onClick={() => setZoom((value) => Math.min(140, value + 10))}>+</button></div>
       </div>
     </div>

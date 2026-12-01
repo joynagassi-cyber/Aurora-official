@@ -26,9 +26,9 @@ Les endpoints `/api/copilotkit` et `/api/agnes/background` sont désactivés en 
 
 ## Phase suivante — rapprochement Modèles et Marque
 
-`/modeles` a été remis en composition de sélection : rail de catégories, sous-navigation, ratios, quatre aperçus de modèles sélectionnables et actions vers le Studio. `/marque` présente désormais les éléments de la planche v4.1 (gradient et palette, variantes avec/sans halo, typographie Inter et exemples verre), avec libellés FR/EN et responsive. Le choix de modèle reste un aperçu : il n’est pas injecté dans le document de canvas.
+`/modeles` filtre maintenant les aperçus par catégories réellement supportées; les autres familles apparaissent désactivées plutôt que simulant un filtre. L’état des boutons catégorie/sous-catégorie/format est exposé avec `aria-pressed`. Le format choisi et le modèle sont consommés à l’ouverture du Studio : dimensions réelles du canvas et six calques texte/formes éditables sont créés pour le modèle; l’action « Page vierge » démarre un canvas vide au format choisi. Les paramètres sont retirés de l’URL après initialisation pour ne pas réappliquer le modèle aux rechargements ultérieurs. `/marque` présente les éléments de la planche v4.1 (gradient et palette, variantes avec/sans halo, typographie Inter et exemples verre), avec libellés FR/EN et responsive.
 
-Les contrôles automatismes après mise à jour sont PASS : `npm run check:registry`, `npm run lint`, `npm test` (8 tests) et `npm run build`.
+Les contrôles après mise à jour sont PASS : `npm run check:registry`, `npm run lint`, `npm test` (8 tests), `npm run build`. Les quatre modèles ont été validés par le schéma avec chacun des quatre formats.
 
 ## Limites restantes
 

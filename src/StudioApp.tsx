@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CopilotChat } from '@copilotkit/react-core/v2';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Clapperboard, Layers3, LayoutTemplate, Sparkles } from 'lucide-react';
 import PosterCanvas from './canvas/PosterCanvas';
 
@@ -21,7 +22,15 @@ const starters: Starter[] = [
 ];
 
 function App() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const formatId = searchParams.get('format') ?? undefined;
+  const templateId = searchParams.get('template') ?? undefined;
   const [agentStatus, setAgentStatus] = useState<'checking' | 'ready' | 'unavailable'>('checking');
+
+  useEffect(() => {
+    if (searchParams.has('format') || searchParams.has('template')) setSearchParams(new URLSearchParams(), { replace: true });
+  }, [searchParams, setSearchParams]);
+
   useEffect(() => {
     let cancelled = false;
     fetch('/api/copilotkit/info')
@@ -129,7 +138,7 @@ function App() {
         </div>
       </section>
     </main>
-    <PosterCanvas />
+    <PosterCanvas formatId={formatId} templateId={templateId} />
   </div>;
 }
 

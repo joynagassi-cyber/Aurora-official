@@ -433,3 +433,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: var(--au-u
   .brand-color > span { height: 38px; }
   .brand-color strong, .brand-color code { font-size: 10px; }
 }
+.template-side-link.is-unavailable { opacity: .48; cursor: not-allowed; }
+.template-coming-soon { margin-left: auto; color: var(--au-night-faint); font-size: 10px; font-weight: 500; }
