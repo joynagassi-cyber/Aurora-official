@@ -24,9 +24,9 @@ export function Brand() {
       <div className="brand-section-label" id="brand-palette-title">{en ? 'SIGNATURE GRADIENT' : 'DÉGRADÉ SIGNATURE'}</div>
       <div className="brand-gradient-swatch" role="img" aria-label={en ? 'Aurora signature gradient' : 'Dégradé signature Aurora'} />
       <div className="brand-colors">
-        {palette.map(({ key, token, hex }) => <div className="brand-color" key={hex}>
+        {palette.map(({ key, en: englishName, token, hex }) => <div className="brand-color" key={hex}>
           <span style={{ background: `var(--au-aurora-${token})` }} />
-          <strong>{en ? palette.find((color) => color.key === key)?.en : key}</strong>
+          <strong>{en ? englishName : key}</strong>
           <code>{hex}</code>
         </div>)}
       </div>
@@ -49,12 +49,12 @@ export function Brand() {
         <p className="brand-type-caption">{en ? 'LABEL · 11 / 650 · +12%' : 'ÉTIQUETTE · 11 / 650 · +12 %'}</p>
       </section>
 
-      <section className="brand-showcase brand-glass-showcase">
-        <div className="brand-section-label">{en ? 'GLASS EFFECTS' : 'EFFETS VERRE'}</div>
-        <div className="brand-glass-examples">
-          <div className="brand-glass">{en ? 'Glass · 8% + 14% border' : 'Verre · 8 % + bord 14 %'}</div>
-          <div className="brand-glass brand-glass-active">{en ? 'Active glass · gradient + highlight' : 'Verre actif · dégradé + reflet'}</div>
-          <div className="brand-glass brand-glass-inset"><i />{en ? 'Inset panel · gradient hairline' : 'Panneau en retrait · liseré dégradé'}</div>
+      <section className="brand-showcase brand-surfaces-showcase">
+        <div className="brand-section-label">{en ? 'SOLID SURFACES · NO GLASS' : 'SURFACES PLEINES · SANS VERRE'}</div>
+        <div className="brand-surfaces-examples">
+          <div className="brand-surface">{en ? 'Opaque panel · #12121B' : 'Panneau opaque · #12121B'}</div>
+          <div className="brand-surface brand-surface-gradient"><span>{en ? 'Aurora gradient · full coverage' : 'Dégradé Aurora · couverture complète'}</span></div>
+          <div className="brand-surface brand-surface-inset">{en ? 'Deep surface · #08080D' : 'Surface profonde · #08080D'}</div>
         </div>
       </section>
     </div>
