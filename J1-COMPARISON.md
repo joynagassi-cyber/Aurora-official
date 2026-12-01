@@ -21,11 +21,11 @@ Références locales : `design/maquettes-v4.1-sources/` (27 HTML + `INDEX.md`). 
 
 ## Modèles — `05-Choisir-un-modele-desktop.html`
 
-`/modeles` présente toujours le catalogue de formats du registre et non la composition de sélection de modèles de la source `05`. Le breadcrumb numéroté a été retiré. **Écart visuel majeur restant.**
+`/modeles` reprend maintenant la structure de la source `05` : navigation de modèles, sous-catégories, sélecteur 3:4 / 1:1 / 9:16 / A5, vignettes stylisées et barre de sélection en pied. Les contrôles de groupe sont interactifs et la sélection du ratio/formulaire est transmise au Studio; le paramètre de modèle n’est pas encore appliqué comme un document dans le canvas. La comparaison reste structurelle : aucune capture du rendu dans un navigateur n’a été confrontée à la maquette.
 
 ## Marque — `01-Details-de-marque.html`
 
-La source montre les panneaux signature/couleurs, halo du logo, typographie et effets verre. `/marque` conserve une grille de cartes du kit de marque. **Écart visuel majeur restant.** Le logo Aurora issu de Drive est maintenant intégré au shell, favicon et icônes PWA; exports sous `public/assets/brand/`.
+`/marque` reprend maintenant les principaux panneaux de la source : gradient et cinq couleurs, logo avec/sans halo, échelle typographique Inter et trois exemples d’effets verre. Les libellés sont bilingues et la composition se replie sur mobile. Le logo Aurora issu de Drive est intégré au shell, favicon et icônes PWA; exports sous `public/assets/brand/`. Il reste à comparer le rendu réel aux dimensions/captures de référence dans un navigateur.
 
 ## Après fusion de main
 
@@ -33,6 +33,12 @@ La source montre les panneaux signature/couleurs, halo du logo, typographie et e
 - `/api/copilotkit` et `/api/agnes/background` sont bloqués à `503` dans Vite et le serveur de production tant que l’authentification et les quotas par utilisateur ne sont pas implémentés.
 - L’éditeur J1 `/e/:typeId/:projectId` reste une vue provisoire.
 
-## Décision
+## Phase suivante — rapprochement des écrans Modèles et Marque
 
-Le workspace, thème, gradient, icônes, locale initiale, menu Créer et retraits des ajouts non maquettés ont été traités structurellement. **J1 n’est pas visuellement validé** : Modèles/Marque s’écartent des sources; captures côte à côte, tests clavier et vérification interactive FR/EN restent à faire.
+- `/modeles` a été restructuré autour du sélecteur de modèles maqueté, avec filtres actifs, choix de ratio, prévisualisations stylisées et actions de navigation vers le Studio. Les visuels de cette grille sont des aperçus CSS, pas les modèles finaux; le choix de modèle n’est pas encore importé dans le canvas.
+- `/marque` présente le dégradé Aurora, ses cinq couleurs, deux traitements du logo, une hiérarchie Inter et des exemples de verre, en français et anglais avec une disposition responsive.
+- Vérifications après ces changements : registre PASS, lint PASS, 8 tests PASS, build PASS.
+
+## Décision et validation restante
+
+Le workspace, thème, gradient, icônes, locale initiale, menu Créer et retraits des ajouts non maquettés ont été traités structurellement. Les écarts majeurs de composition Modèles/Marque ont été réduits, mais **J1 n’est toujours pas visuellement validé** : capture du navigateur, comparaison côte à côte, tests clavier et vérification interactive FR/EN/persistance restent à faire. `/modeles` reste une sélection d’aperçu; l’application d’un modèle au document du Studio n’est pas implémentée.

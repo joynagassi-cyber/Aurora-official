@@ -17,13 +17,19 @@ Les endpoints `/api/copilotkit` et `/api/agnes/background` sont désactivés en 
 ## Vérifications exécutées
 
 - `npm run check:registry` — PASS.
-- `npm run lint` — PASS avec un avertissement existant de dépendance React Hook dans `GridaCanvasSurface.tsx`.
+- `npm run lint` — PASS, sans avertissement après stabilisation du callback dans `GridaCanvasSurface.tsx`.
 - `npm test` — 8 tests passés.
 - `npm run build` — PASS. Avertissements conservés sur `node:fs`/`node:crypto` externalisés par `grida-canvas-wasm` et sur les chunks CopilotKit/Studio volumineux.
 - Smoke test HTTP sur le serveur de production : `/`, `/projets`, `/modeles`, `/marque`, `/studio`, `/creer`, `/butterfly`, `/e/graphics/demo-story`, le manifeste et un asset logo répondent `200`.
 - Sécurité testée sur la production : `/api/copilotkit/info`, `/api/copilotkit` et `/api/agnes/background` répondent `503`, sans appel externe.
 - `npm audit --omit=dev` a signalé 33 vulnérabilités transitives dans la pile Studio/CopilotKit (dont hautes); elles ne sont pas déclarées corrigées ici. Une mise à jour sûre exige de vérifier les changements de versions compatibles.
 
+## Phase suivante — rapprochement Modèles et Marque
+
+`/modeles` a été remis en composition de sélection : rail de catégories, sous-navigation, ratios, quatre aperçus de modèles sélectionnables et actions vers le Studio. `/marque` présente désormais les éléments de la planche v4.1 (gradient et palette, variantes avec/sans halo, typographie Inter et exemples verre), avec libellés FR/EN et responsive. Le choix de modèle reste un aperçu : il n’est pas injecté dans le document de canvas.
+
+Les contrôles automatismes après mise à jour sont PASS : `npm run check:registry`, `npm run lint`, `npm test` (8 tests) et `npm run build`.
+
 ## Limites restantes
 
-**J1 n’est pas validé visuellement.** Aucun navigateur de capture ni comparaison côte à côte, test clavier manuel, bascule interactive FR/EN ou persistance au rechargement n’a été exécuté. Les écarts J1 par écran sont documentés dans `J1-COMPARISON.md`. La route éditeur `/e/:typeId/:projectId` demeure un placeholder. Ne pas présenter le jalon comme prêt à validation visuelle ou le déploiement public comme prêt.
+**J1 n’est toujours pas validé visuellement.** Aucun navigateur de capture ni comparaison côte à côte, test clavier manuel, bascule interactive FR/EN ou persistance au rechargement n’a été exécuté. Les écarts par écran sont documentés dans `J1-COMPARISON.md`. `/modeles` n’applique pas encore le modèle choisi; la route éditeur `/e/:typeId/:projectId` demeure provisoire. Ne pas présenter le jalon comme prêt à validation visuelle ou le déploiement public comme prêt.
