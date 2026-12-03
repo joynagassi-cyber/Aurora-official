@@ -10,7 +10,7 @@
   --au-primary: #7656E8;
   --au-primary-strong: #4A2FC0;
   --au-primary-soft: #EFEAFF;
-  --au-grad-brand: linear-gradient(140deg, #9276FF, #6238DA);
+  --au-grad-brand: var(--au-grad-aurora);
   --au-accent-graphics: #7656E8;
   --au-accent-logos: #D99A26;
   --au-accent-draw: #2BB673;
@@ -40,7 +40,7 @@
   --au-night-panel: #1D1D2E;
   --au-night-hover: #181826;
   --au-night-line: rgba(255, 255, 255, .10);
-  --au-night-line-soft: rgba(255, 255, 255, .06);
+  --au-night-line-soft: #29293F;
   --au-night-text: #F5F5FA;
   --au-night-muted: #A3A3B8;
   --au-night-faint: #8E8EA8;
@@ -51,7 +51,7 @@
   --au-shadow-dark-card: 0 8px 28px rgba(0, 0, 0, .18);
   --au-home-glow: radial-gradient(ellipse, rgba(102, 72, 247, .19), transparent 68%);
   --au-prompt-line: rgba(255, 255, 255, .11);
-  --au-mobile-nav: rgba(18, 18, 27, .94);
+  --au-mobile-nav: #12121B;
   --au-accent-border: rgba(121, 95, 255, .44);
   --au-white: #FFFFFF;
   --au-brand-card: linear-gradient(110deg, rgba(102, 72, 247, .09), var(--au-night-raised) 55%);
@@ -68,8 +68,18 @@
   --au-thumb-border: rgba(255, 255, 255, .38);
   --au-format-paper: #F8F6F2; --au-format-border: rgba(255, 255, 255, .36);
   /* Maquettes v4.1 — Aurora signature and screen surfaces. */
-  --au-grad-types: linear-gradient(100deg, #47D6FB, #3195FB 25%, #A452F9 55%, #FA78BD 80%, #FBB154);
-  --au-grad-headline: linear-gradient(100deg, #47D6FB, #3195FB 22%, #A452F9 50%, #FA78BD 76%, #FBB154);
+  --au-aurora-cyan: #47D6FB;
+  --au-aurora-azure: #3195FB;
+  --au-aurora-blue: #365FF7;
+  --au-aurora-indigo: #6648F7;
+  --au-aurora-violet: #A452F9;
+  --au-aurora-magenta: #DA62F7;
+  --au-aurora-pink: #FA78BD;
+  --au-aurora-orange: #FBB154;
+  /* Canonical Aurora signature from the v4.1 identity sheet: cyan → azur → indigo → violet → rose → orange. */
+  --au-grad-aurora: linear-gradient(100deg, var(--au-aurora-cyan) 0%, var(--au-aurora-azure) 20%, var(--au-aurora-indigo) 42%, var(--au-aurora-violet) 58%, var(--au-aurora-pink) 80%, var(--au-aurora-orange) 100%);
+  --au-grad-types: var(--au-grad-aurora);
+  --au-grad-headline: var(--au-grad-aurora);
   --au-mesh: radial-gradient(60% 46% at -4% -6%, rgba(71, 214, 251, .55), transparent 66%), radial-gradient(54% 44% at 108% 4%, rgba(102, 72, 247, .38), transparent 70%), radial-gradient(70% 40% at 0% 52%, rgba(164, 82, 249, .55), transparent 68%), radial-gradient(70% 40% at 6% 100%, rgba(250, 120, 189, .45), transparent 66%), radial-gradient(50% 30% at 30% 118%, rgba(251, 177, 84, .34), transparent 70%), #0A0A22;
   --au-inset: #08080D;
   --au-input: #000000;
@@ -77,17 +87,14 @@
   --au-card-hover: #181826;
   --au-card-line: #23233A;
   --au-card-line-strong: #2E2E4A;
-  --au-glass: rgba(255, 255, 255, .08);
-  --au-glass-hi: rgba(255, 255, 255, .14);
-  --au-glass-text: rgba(255, 255, 255, .88);
-  --au-glass-muted: rgba(255, 255, 255, .72);
+  --au-surface-solid: #08080D;
+  --au-border-solid: #34344B;
+  --au-text-strong: #F5F5FA;
+  --au-text-muted: #A3A3B8;
   --au-ink-deep: #0A0A22;
   --au-outline: #A9A9FF;
   --au-link: #B9B9FF;
   --au-link-hover: #D6D6FF;
-  --au-rail-active: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .09));
-  --au-inset-shadow: 0 0 0 1px rgba(10, 10, 34, .6), 0 30px 60px -20px rgba(4, 4, 20, .85), 0 0 80px -30px rgba(102, 72, 247, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
-  --au-inset-topline: linear-gradient(90deg, transparent, #47D6FB 20%, #A452F9 55%, #FA78BD 80%, transparent);
   --au-project-visual: linear-gradient(150deg, #3195FB, #A452F9);
   --au-project-logo: linear-gradient(150deg, #FA78BD, #FBB154);
   --au-project-video: linear-gradient(150deg, #47D6FB, #3195FB);
@@ -187,22 +194,19 @@
   --au-shell-topbar-h: 52px;
   --au-shell-inset: 12px;
   --au-menu-width: 340px;
-  --au-menu-blur: 24px;
-  --au-menu-backdrop: rgba(20, 20, 52, .92);
-  --au-menu-border: rgba(255, 255, 255, .20);
-  --au-menu-shadow: 0 30px 60px -16px rgba(4, 4, 20, .85), inset 0 1px 0 rgba(255, 255, 255, .18);
-  --au-avatar-border: rgba(255, 255, 255, .35);
-  --au-hover-glass: rgba(255, 255, 255, .10);
-  --au-raillink-active-border: rgba(255, 255, 255, .24);
-  --au-raillink-active-shadow: 0 8px 22px -8px rgba(10, 10, 40, .70), inset 0 1px 0 rgba(255, 255, 255, .28);
-  --au-prompt-grad: linear-gradient(100deg, #47D6FB, #3195FB 20%, #6648F7 42%, #A452F9 58%, #FA78BD 80%, #FBB154);
+  --au-menu-backdrop: #12121B;
+  --au-menu-border: #303047;
+  --au-menu-shadow: 0 26px 56px -20px rgba(0, 0, 0, .85);
+  --au-avatar-border: #E5E5F4;
+  --au-hover-surface: #1C1C2C;
+  --au-prompt-grad: var(--au-grad-aurora);
   --au-prompt-bg: #0B0B12;
   --au-menu-muted: rgba(255, 255, 255, .78);
   --au-card-muted: rgba(255, 255, 255, .72);
   --au-hero-blue-glow: radial-gradient(52% 34% at 24% 0%, rgba(49, 149, 251, .24), transparent 70%);
   --au-hero-pink-glow: radial-gradient(52% 34% at 80% 0%, rgba(250, 120, 189, .17), transparent 72%);
-  --au-project-overlay-line: rgba(255, 255, 255, .14);
-  --au-project-overlay: rgba(255, 255, 255, .06);
+  --au-project-overlay-line: #29293F;
+  --au-project-overlay: #12121B;
   --au-project-blue: linear-gradient(150deg, #3195FB, #A452F9);
   --au-project-pink: linear-gradient(150deg, #FA78BD, #FBB154);
   --au-project-cyan: linear-gradient(150deg, #47D6FB, #3195FB);
@@ -218,24 +222,19 @@
   --au-u-118: 118px;
 }
 :root {
-  --au-project-sidebar: rgba(10, 10, 34, .28);
-  --au-input-glass-border: rgba(255, 255, 255, .14);
-  --au-input-glass: rgba(255, 255, 255, .08);
+  --au-project-sidebar: #10101B;
+  --au-input-border: #303047;
+  --au-input-surface: #08080D;
   --au-project-title-size: 28px;
 }
 :root {
-  --au-mobile-tabbar-bg: rgba(10, 10, 34, .82);
-  --au-mobile-tabbar-blur: 20px;
-  --au-mobile-tab-active: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .10));
-  --au-mobile-tab-active-border: rgba(255, 255, 255, .24);
-  --au-mobile-create-shadow: 0 12px 26px -8px rgba(102, 72, 247, .80), 0 0 0 4px rgba(10, 10, 34, .90);
+  --au-mobile-tabbar-bg: #10101B;
+  --au-mobile-create-shadow: none;
 }
 :root { --au-u-22: 22px; --au-u-26: 26px; }
 :root {
-  --au-inset-border: rgba(255, 255, 255, .09);
-  --au-rail-create-shadow: 0 10px 24px -8px rgba(102, 72, 247, .80), 0 0 0 3px rgba(255, 255, 255, .25);
-  --au-hero-prompt-shadow: 0 0 30px rgba(102, 72, 247, .28);
-  --au-mobile-overlay: rgba(0, 0, 0, .58);
+  --au-hero-prompt-shadow: none;
+  --au-mobile-overlay: rgba(0, 0, 0, .72);
 }
 :root {
   --au-brand-logo-size: 34px;
