@@ -1,0 +1,79 @@
+# MIRACraft — Statut de l'architecture technique v1.7
+
+**Date :** 3 décembre 2026  
+**Statut :** recommandations techniques Supabase-first ; moteurs créatifs et frameworks de rendu à prouver par POC.  
+**Version de base documentaire :** v1.7.
+
+## Décisions produit et plateforme retenues
+
+- Supabase pour Auth, PostgreSQL, RLS, Storage, Realtime, Edge Functions et Queues/pgmq, conformément à ADR-028.
+- Web en premier ; Capacitor ensuite uniquement pour iOS/Android ; Electron desktop plus tard (ADR-030).
+- Quatre studios prioritaires : Graphic, Brand, Animation, Product Design.
+- Brand réutilise le Graphic Engine pour dessin/rendu ; pas de renderer Brand séparé.
+- `GraphicDocument` reste indépendant des bibliothèques ; graphe spatial Graphic distinct du modèle temps/rig Animation.
+- Fond UI OLED `#000000`, couleurs de marque issues exclusivement du papillon ; boutons dark/light contextuels avec gradient conique du logo.
+
+## Stack proposée — pas encore acceptée en bloc
+
+- React + TypeScript + Vite : frontend Web candidat, à confirmer par POC.
+- `@supabase/supabase-js` + Supabase services : accès backend côté client avec clé publishable.
+- Edge Functions : `@supabase/server` (`auth: 'user'` / `auth: 'secret'`), `verify_jwt = false` uniquement avec authentification vérifiée dans le handler.
+- Workers externes : libvips/Sharp, FFmpeg et calculs CPU/GPU lourds ; pas d'exécution média lourde dans Edge Functions.
+- SQL migrations + Supabase CLI : source de vérité du schéma ; `config.jsonc` pour les nouveaux projets CLI 3.4.0+, TOML existant pris en charge.
+- Workers conteneurisés externes pour libvips/Sharp, FFmpeg, rendu lourd et inférence CPU/GPU.
+- CanvasKit/Skia, Paper.js, Fabric.js : rôles à comparer dans le POC Graphic ; aucune pile combinée n'est acceptée.
+- PixiJS WebGL/WebGL2 : candidat preview Animation ; WebGPU n'est pas le prérequis production.
+- React Flow : graphes et user flows. Penpot : application complète à intégrer ou comparer avec un UI editor natif.
+
+## Corrections factuelles intégrées en v1.7
+
+- Supabase Object Versioning est Public Alpha pour les file buckets ; S3 compatibility ne gère pas encore les sémantiques de versioning. Le versioning métier MIRACraft reste indépendant.
+- Mediabunny est MPL-2.0, pas MIT.
+- Les fonctions Edge ne doivent pas exécuter libvips/Sharp multithreadés ou du rendu média lourd.
+- WebCodecs ne fait pas le muxing MP4/WebM seul.
+- ML Kit Subject Segmentation Android est Beta, unbundled et sans SLA ; pas de dépendance obligatoire multi-plateforme.
+- Sécurité Supabase renforcée : RLS + GRANT, pas `user_metadata` pour les droits, vues `security_invoker`, fonctions `SECURITY DEFINER` privées et signées avec tests, Storage upsert et cache des URLs signées.
+
+## ADR à suivre
+
+- ADR-028 — Supabase : accepté dans son périmètre, POC obligatoire.
+- ADR-030 — ordre de plateformes : accepté.
+- ADR-019 — React/TypeScript/Vite : framework proposé, POC de la surface Web encore requis.
+- ADR-023/029 — renderer et graphe de scène Graphic : proposés, POC comparatif obligatoire.
+- ADR-024 — Brand réutilise Graphic : proposition à confirmer par POC vertical.
+- ADR-025 — Animation : PixiJS/FFmpeg et modèle natif à prouver.
+- ADR-026 — Penpot intégré contre UI native : ouvert.
+- ADR-027 — Model Gateway et runtime agent : proposé, coûts et garde-fous à prouver.
+
+## Règles Supabase à ne pas contourner
+
+- Clé publishable dans le client ; clé secret exclusivement serveur. Les clés projet passent dans `apikey`, pas comme JWT Bearer.
+- `@supabase/server` `auth: 'user'` pour les appels utilisateur ; `auth: 'secret'` uniquement pour une opération machine privilégiée.
+- Toute Edge Function configurée avec `verify_jwt = false` doit authentifier le handler ; ce réglage seul laisse l'endpoint non authentifié.
+- RLS + GRANT Data API sont testés séparément ; `user_metadata` n'est jamais une source d'autorisation.
+- Edge Functions = actions courtes ; médias, rendu, vidéo et GPU = workers externes.
+- PGMQ peut redélivrer un message non acquitté ; les effets métier des workers sont idempotents.
+
+## Ordre de preuve
+
+1. POC-01 Supabase backend vertical slice et tests RLS/Storage/Queues.
+2. POC-02 renderer Graphic + interaction + document round-trip.
+3. POC-03 photo pipeline avec détourage corrigible.
+4. POC-05 Brand sur Graphic.
+5. POC-04 Animation motion design.
+6. POC-06 Product Design brief→prototype et choix Penpot/native.
+7. POC-07 Capacitor mobile après maturité Web ; Electron plus tard.
+
+## Limites actuelles
+
+Aucun dépôt applicatif MIRACraft, projet Supabase réel, configuration du plan/région ou parc d'appareils cible n'est présent dans cette tâche. Les coûts, quotas contractuels, performances, sécurité runtime et fonctionnement des bibliothèques doivent être prouvés sur le projet et les appareils retenus. Le présent état ne déclare aucun moteur déjà implémenté ni une parité avec Photoshop/Illustrator.
+
+
+## Corrections de conception v1.7
+
+- Supabase est le backend managé principal dans le périmètre ADR-028 ; le socle ne duplique pas Auth/CRUD/API/job queue avec NestJS, Drizzle, BullMQ ou Valkey par défaut.
+- Les nouvelles clés Supabase et Edge Function handlers suivent le modèle `@supabase/server`. `verify_jwt = false` seul n'est jamais considéré comme une protection.
+- Graphic utilise un `GraphicDocument` spatial unifié ; renderer, éditeur, géométrie, effets et système d'opérations restent des responsabilités distinctes.
+- CanvasKit/Skia reste le candidat de rendu ; Paper.js évalue la géométrie ; Fabric.js est un comparatif interaction ; PixiJS sert le preview Animation. Ne pas empiler les quatre sans preuve.
+- Brand délègue toute édition visuelle à Graphic ; Animation conserve modèle temporel/rig séparé qui référence les assets Graphic ; Product Design conserve `UIScreen` DOM/CSS distinct du canvas graphique.
+- Plateformes : Web d'abord ; Capacitor seulement pour iOS/Android ensuite ; Electron desktop après.

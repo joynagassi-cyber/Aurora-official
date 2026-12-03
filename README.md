@@ -1,43 +1,34 @@
-# Aurora — studio de création
+# MIRACraft
 
-Application Aurora construite avec React, TypeScript et Vite. La page d’entrée présente le shell J1 et ses lieux; le studio de création conversationnel est accessible via Créer ou `/studio`. Le papillon Three.js est conservé comme démonstration isolée sur `/butterfly`.
+Prototype Web en React + TypeScript, guidé par la baseline d’architecture MIRACraft v1.7. Le code actuel met en place l’expérience de référence Accueil / Hub des Studios ; il ne représente pas une livraison de moteurs créatifs prêts pour la production.
 
-## Lancer localement
+## Sources de référence
+
+- **Architecture et produit :** [`docs/miracraft/architecture/v1.7/README.md`](docs/miracraft/architecture/v1.7/README.md) — les 109 fichiers de l’archive MIRACraft, organisés par responsabilités. Les spécifications modulaires sont la source éditable ; le document consolidé est destiné à la lecture.
+- **Maquette visuelle :** [`design/miracraft-reference/prototype-v2-studios-agentic-first.html`](design/miracraft-reference/prototype-v2-studios-agentic-first.html) — référence pour Accueil et Hub des Studios. Son en-tête délimite explicitement les parties non prototypées.
+- **Index des références :** [`design/README.md`](design/README.md).
+- **Historique architectural :** [`docs/miracraft/architecture/archive/architecture-foundation-v0.1.md`](docs/miracraft/architecture/archive/architecture-foundation-v0.1.md), supersédé par v1.7 en cas de divergence.
+
+En cas de conflit, la baseline v1.7 gouverne le produit et l’architecture ; la maquette de référence gouverne uniquement les vues qu’elle déclare prototypées. Les décisions techniques marquées « proposées » restent soumises à leurs preuves de concept et ADR.
+
+## Lancer l’application
 
 ```sh
 npm ci
-cp .env.example .env.local
 npm run dev
 ```
 
-Le secret `AGNES_API_KEY` doit rester côté serveur et ne jamais être commité ni exposé sous une variable `VITE_*`.
-
-## Services IA — désactivés jusqu’à l’ajout d’une authentification
-
-Les routes `/api/copilotkit` et `/api/agnes/background` renvoient `503` sans appeler Agnes. Cette coupure est appliquée dans le serveur de développement et le serveur de production : aucun appel ni coût Agnes ne peut être déclenché de façon anonyme. Le canvas local reste disponible. Ne réactiver ces endpoints qu’après mise en place et tests d’une authentification et de quotas côté serveur, par utilisateur.
-
-Les routes de recherche d’assets design ne déclenchent pas Agnes; elles conservent leur limitation de débit.
-
-## Routes principales
-
-- `/` — shell Aurora J1 (accueil, projets, modèles, marque).
-- `/creer` et `/studio` — studio graphique conversationnel et canvas.
-- `/butterfly` — démonstration 3D isolée; états et journal d’activité explicitement simulés.
-- `/projets`, `/modeles`, `/marque`, `/e/:typeId/:projectId` — lieux et route éditeur J1.
-
-Les données UI, textes FR/EN et tokens de l’interface J1 sont dans `src/registry/` et `src/tokens/tokens.css`. Les sources de maquettes v4.1 sont archivées dans `design/maquettes-v4.1-sources/`. Les déclinaisons du logo, favicon et icônes PWA se trouvent dans `public/assets/brand/`.
-
-## Vérification
+## Vérifier
 
 ```sh
-npm run check:registry
 npm run lint
 npm test
 npm run build
+python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py
 ```
 
-Le build peut émettre un avertissement sur la taille des chunks du studio CopilotKit. Les tests d’agents existants emploient des réponses mockées; aucun secret n’est nécessaire.
+Le vérificateur documentaire contrôle la structure, les métadonnées, les liens et les identifiants de critères. Il ne prouve pas le fonctionnement en production, la qualité créative ou la validité d’un moteur.
 
-## État du jalon J1
+## État
 
-J1 n’est pas déclaré visuellement validé : consulter `J1-COMPARISON.md` pour les différences qui restent, et `J1-REPORT.md` pour les contrôles réellement exécutés. Aucune capture côte à côte n’est revendiquée.
+MIRACraft est le nom du produit. Les documents v1.7 constituent la base de travail commune. L’UX détaillée des fonctionnalités prioritaires — en particulier les parcours du Brand Studio — reste à concevoir et à tester avant d’être considérée comme spécifiée.

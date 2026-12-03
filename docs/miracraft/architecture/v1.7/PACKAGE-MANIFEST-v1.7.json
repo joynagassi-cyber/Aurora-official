@@ -1,0 +1,11 @@
+{
+  "name": "MIRACraft Architecture Foundation",
+  "version": "1.7",
+  "date": "2026-12-03",
+  "canonical_specifications": "specs/00 through specs/57",
+  "specification_count": 58,
+  "adr_count": 12,
+  "playbook_count": 9,
+  "template_count": 5,
+  "note": "The modular files are canonical. The consolidated Markdown is generated for reading and should not be edited as the source of truth."
+}

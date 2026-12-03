@@ -1,0 +1,20 @@
+# MIRACraft — documentation index
+
+## Source de référence
+
+La baseline documentaire principale du produit est [`architecture/v1.7/README.md`](./architecture/v1.7/README.md). Elle contient les 109 fichiers fournis dans l’archive MIRACraft Architecture Foundation v1.7, rangés par rôle :
+
+- `architecture/v1.7/specs/` — spécifications canoniques 00 à 57 ;
+- `architecture/v1.7/adr/` — décisions d’architecture ;
+- `architecture/v1.7/playbooks/` — procédures de travail ;
+- `architecture/v1.7/templates/` et `tools/` — modèles et vérificateurs documentaires.
+
+Les spécifications modulaires sont la source éditable. Le document consolidé est une sortie de lecture générée. Les propositions techniques restent des propositions tant que le statut de l’ADR correspondant ne les accepte pas.
+
+## Historique
+
+[`architecture/archive/architecture-foundation-v0.1.md`](./architecture/archive/architecture-foundation-v0.1.md) est conservé comme document historique ; v1.7 est prioritaire en cas de divergence.
+
+## Maquettes
+
+Les prototypes et références visuelles sont classés sous [`../../design/`](../../design/). Ils documentent des surfaces particulières, pas automatiquement les moteurs ou les parcours qui ne sont pas spécifiés.

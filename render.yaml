@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: aurora-studio
+    name: miracraft-web
     runtime: node
     buildCommand: npm ci && npm run build
     startCommand: npm start
