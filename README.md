@@ -7,6 +7,7 @@ Prototype Web en React + TypeScript, guidé par la baseline d’architecture MIR
 - **Architecture et produit :** [`docs/miracraft/architecture/v1.7/README.md`](docs/miracraft/architecture/v1.7/README.md) — les 109 fichiers de l’archive MIRACraft, organisés par responsabilités. Les spécifications modulaires sont la source éditable ; le document consolidé est destiné à la lecture.
 - **Maquette visuelle :** [`design/miracraft-reference/prototype-v2-studios-agentic-first.html`](design/miracraft-reference/prototype-v2-studios-agentic-first.html) — référence pour Accueil et Hub des Studios. Son en-tête délimite explicitement les parties non prototypées.
 - **Index des références :** [`design/README.md`](design/README.md).
+- **UX prioritaire :** [`docs/miracraft/ux/README.md`](docs/miracraft/ux/README.md), avec le brief de découverte du Brand Studio.
 - **Historique architectural :** [`docs/miracraft/architecture/archive/architecture-foundation-v0.1.md`](docs/miracraft/architecture/archive/architecture-foundation-v0.1.md), supersédé par v1.7 en cas de divergence.
 
 En cas de conflit, la baseline v1.7 gouverne le produit et l’architecture ; la maquette de référence gouverne uniquement les vues qu’elle déclare prototypées. Les décisions techniques marquées « proposées » restent soumises à leurs preuves de concept et ADR.
