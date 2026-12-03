@@ -11,6 +11,10 @@ La baseline documentaire principale du produit est [`architecture/v1.7/README.md
 
 Les spécifications modulaires sont la source éditable. Le document consolidé est une sortie de lecture générée. Les propositions techniques restent des propositions tant que le statut de l’ADR correspondant ne les accepte pas.
 
+## UX en cours
+
+La découverte UX et le dossier prioritaire Brand Studio sont dans [`ux/README.md`](./ux/README.md). Les besoins utilisateur non confirmés y restent explicitement des questions ou des hypothèses.
+
 ## Historique
 
 [`architecture/archive/architecture-foundation-v0.1.md`](./architecture/archive/architecture-foundation-v0.1.md) est conservé comme document historique ; v1.7 est prioritaire en cas de divergence.
