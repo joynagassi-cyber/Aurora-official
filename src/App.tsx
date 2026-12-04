@@ -1,33 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon, MiracraftSprite } from './miracraft-icons'
+import { StudioWorkspace } from './workspace/StudioWorkspace'
+import { createWorkspaceDocument, getWorkspaceDocuments, subscribeWorkspaceDocuments } from './workspace/repository'
 import './miracraft.css'
 
 type StudioId = 'graphic' | 'brand' | 'animation' | 'music' | '3d' | 'product' | 'code'
-type Studio = { id: StudioId; label: string; icon: string; color: string; status: 'ready' | 'planned'; desc: string; surface: string }
+type Studio = { id: StudioId; label: string; icon: string; status: 'ready' | 'planned'; desc: string; surface: string }
 type Prefs = { theme: 'system' | 'light' | 'dark'; text: 'md' | 'lg' | 'xl'; contrast: 'normal' | 'high'; motion: 'normal' | 'reduce' }
 type TodoProps = { label: string; children: React.ReactNode; className?: string; onTodo: (label: string) => void }
 
 const studios: Studio[] = [
-  { id: 'graphic', label: 'Graphic', icon: 'graphic', color: 'var(--t-graphic)', status: 'ready', desc: 'Affiches, visuels et illustrations.', surface: 'Canvas · calques · outils vectoriels' },
-  { id: 'brand', label: 'Brand', icon: 'brand', color: 'var(--t-brand)', status: 'ready', desc: 'Identités, logos et chartes.', surface: 'Canvas · charte · kit de marque' },
-  { id: 'animation', label: 'Animation', icon: 'animation', color: 'var(--t-animation)', status: 'ready', desc: 'Motion et séquences animées.', surface: 'Timeline · scène · images clés' },
-  { id: 'music', label: 'Music', icon: 'music', color: 'var(--t-music)', status: 'ready', desc: 'Composition, pistes et mixage.', surface: 'Timeline audio · pistes · console' },
-  { id: '3d', label: 'Invention & 3D', icon: 'cube', color: 'var(--t-3d)', status: 'planned', desc: 'Objets, scènes et prototypes.', surface: 'Scène 3D · hiérarchie · inspecteur' },
-  { id: 'product', label: 'Product Design', icon: 'product', color: 'var(--t-product)', status: 'planned', desc: 'Conception de produits.', surface: 'Plans · composants · propriétés' },
-  { id: 'code', label: 'Code', icon: 'code', color: 'var(--t-code)', status: 'planned', desc: 'Applications et scripts.', surface: 'Éditeur · arborescence · terminal' },
+  { id: 'graphic', label: 'Graphic', icon: 'graphic', status: 'ready', desc: 'Affiches, visuels et illustrations.', surface: 'Canvas · pages · calques' },
+  { id: 'brand', label: 'Brand', icon: 'brand', status: 'ready', desc: 'Identités, logos et chartes.', surface: 'Canvas partagé · kit de marque' },
+  { id: 'animation', label: 'Animation', icon: 'animation', status: 'ready', desc: 'Motion et séquences animées.', surface: 'Timeline · scène · images clés' },
+  { id: 'music', label: 'Music', icon: 'music', status: 'ready', desc: 'Composition, pistes et mixage.', surface: 'Timeline audio · pistes · console' },
+  { id: '3d', label: 'Invention & 3D', icon: 'cube', status: 'planned', desc: 'Objets, scènes et prototypes.', surface: 'Scène 3D · hiérarchie · inspecteur' },
+  { id: 'product', label: 'Product Design', icon: 'product', status: 'planned', desc: 'Conception de produits.', surface: 'Plans · composants · propriétés' },
+  { id: 'code', label: 'Code', icon: 'code', status: 'planned', desc: 'Applications et scripts.', surface: 'Éditeur · arborescence · terminal' },
 ]
 const starts = [
   { studio: 'graphic' as const, text: "Affiche d'exposition 3:4" },
-  { studio: 'brand' as const, text: 'Logo minimal + charte 12 pages' },
+  { studio: 'brand' as const, text: 'Créer une identité de marque' },
   { studio: 'animation' as const, text: 'Animation de logo, 6 secondes' },
   { studio: 'music' as const, text: 'Jingle de 15 secondes' },
   { studio: 'graphic' as const, text: 'Post carré pour un lancement' },
-]
-const recent = [
-  { studio: 'graphic' as const, name: 'Affiche Festival Lumière', meta: 'il y a 12 min' },
-  { studio: 'brand' as const, name: 'Identité Maison Solène', meta: 'il y a 2 h' },
-  { studio: 'animation' as const, name: 'Logo animé Atelier Kora', meta: 'hier' },
-  { studio: 'music' as const, name: 'Jingle Café Kora', meta: 'il y a 3 j' },
 ]
 const defaults: Prefs = { theme: 'dark', text: 'md', contrast: 'normal', motion: 'normal' }
 const studioTools: Record<string, { tools: [string, string][]; panel: string; rows: string[]; chips: string[]; plan: string }> = {
@@ -71,11 +67,16 @@ export function App() {
   const prefsButtonRef = useRef<HTMLButtonElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
   const readyStudios = studios.filter((item) => item.status === 'ready')
+  const workspaceProjects = useSyncExternalStore(subscribeWorkspaceDocuments, getWorkspaceDocuments, getWorkspaceDocuments)
   const studioId = route.match(/^#\/studio\/([\w-]+)/)?.[1] ?? ''
+  const projectId = new URLSearchParams(route.split('?')[1] ?? '').get('project') ?? 'miracraft-demo-project'
   const activeStudio = studios.find((item) => item.id === studioId)
   const studioConfig = activeStudio ? studioTools[activeStudio.id] : undefined
-  const currentView = studioId && activeStudio && studioConfig ? 'studio' : route.startsWith('#/studios') ? 'studios' : 'home'
-  const recentByStudio = useMemo(() => recent.reduce<Record<string, number>>((acc, item) => ({ ...acc, [item.studio]: (acc[item.studio] ?? 0) + 1 }), {}), [])
+  const currentView = studioId && activeStudio && studioConfig ? 'studio' : route === '#/projects' ? 'projects' : route.startsWith('#/studios') ? 'studios' : 'home'
+  const recentByStudio = useMemo(() => workspaceProjects.reduce<Record<string, number>>((acc, item) => {
+    for (const mode of new Set(item.pages.map((page) => page.mode))) acc[mode] = (acc[mode] ?? 0) + 1
+    return acc
+  }, {}), [workspaceProjects])
 
   const notify = useCallback((message: string) => { setToast(message); setToastVersion((v) => v + 1) }, [])
   useEffect(() => {
@@ -99,7 +100,7 @@ export function App() {
     return () => systemLight.removeEventListener('change', onSystemChange)
   }, [prefs])
   useEffect(() => {
-    document.title = currentView === 'home' ? 'MIRACraft — Accueil' : currentView === 'studios' ? 'MIRACraft — Studios' : `MIRACraft — ${activeStudio?.label ?? 'Studio'}`
+    document.title = currentView === 'home' ? 'MIRACraft — Accueil' : currentView === 'studios' ? 'MIRACraft — Studios' : currentView === 'projects' ? 'MIRACraft — Projets' : `MIRACraft — ${activeStudio?.label ?? 'Studio'}`
     if (route !== '#/' && route !== '') {
       titleRef.current?.focus()
       window.scrollTo({ top: 0 })
@@ -131,6 +132,7 @@ export function App() {
 
   const setPref = (key: keyof Prefs, value: string) => setPrefs((old) => ({ ...old, [key]: value } as Prefs))
   const openStudio = (id: string) => { window.location.hash = `#/studio/${id}`; setOpenMenu(null) }
+  const createLocalProject = () => { const project = createWorkspaceDocument('Nouveau projet'); window.location.hash = `#/studio/brand?project=${encodeURIComponent(project.id)}` }
   const chooseStudio = (id: string) => { setSelectedStudio(id); setOpenMenu(null); if (route !== '#/' && route !== '') window.location.hash = '#/'; window.setTimeout(() => promptRef.current?.focus(), 0) }
   const acceptHomeProposal = () => { setProposal(false); setPrompt(''); openStudio(selectedStudio === 'auto' ? 'graphic' : selectedStudio) }
   const submitHome = (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); if (prompt.trim()) setProposal(true) }
@@ -175,7 +177,7 @@ export function App() {
         <button ref={createButtonRef} className="rail-btn create ring" id="createBtn" data-c="CreateButton" aria-haspopup="menu" aria-expanded={openMenu === 'create'} aria-controls="createMenu" aria-label="Créer" onClick={() => toggleMenu('create')}><Icon name="plus" /></button>
         <a className="rail-btn" href="#/" data-route="home" aria-current={currentView === 'home' ? 'page' : undefined}><Icon name="home" />Accueil</a>
         <a className="rail-btn" href="#/studios" data-route="studios" aria-current={currentView === 'studios' || currentView === 'studio' ? 'page' : undefined}><Icon name="grid" />Studios</a>
-        <Todo label="Projets" className="rail-btn" onTodo={notify}><Icon name="folder" />Projets</Todo>
+        <a className="rail-btn" href="#/projects" aria-current={currentView === 'projects' ? 'page' : undefined}><Icon name="folder" />Projets</a>
         <Todo label="Ressources" className="rail-btn" onTodo={notify}><Icon name="layers" />Ressources</Todo>
       </nav>
       <div className="main">
@@ -210,25 +212,30 @@ export function App() {
               {starts.filter((item) => readyStudios.some((studio) => studio.id === item.studio)).map((item, index) => <button key={`${item.studio}-${index}`} type="button" className="start" data-c="StartChip" onClick={() => chooseStart(item.studio, item.text)}>{item.text}</button>)}
             </div></section>
             <section className="section" aria-labelledby="h-recent"><h2 id="h-recent">Continuez à créer</h2><div className="grid" id="recent">
-              {recent.map((item) => { const studio = studios.find((entry) => entry.id === item.studio)!; return <a key={item.name} className="card" href="#" data-c="ProjectCard" style={{ '--t': studio.color } as React.CSSProperties} onClick={(event) => { event.preventDefault(); notify(`${item.name} — écran non prototypé`) }}>
-                <div className="thumb"><span className="badge">{studio.label}</span><Icon name={studio.icon} /></div><div className="card-body"><div className="card-title">{item.name}</div><div className="card-meta">{item.meta}</div></div>
-              </a> })}
+              {workspaceProjects.slice(0, 4).map((project) => <a key={project.id} className="card" href={`#/studio/graphic?project=${encodeURIComponent(project.id)}`} data-c="ProjectCard">
+                <div className="thumb"><span className="badge">Graphic · Brand</span><Icon name="graphic" /></div><div className="card-body"><div className="card-title">{project.title}</div><div className="card-meta">Projet enregistré sur cet appareil</div></div>
+              </a>)}
             </div></section>
           </div>}
-          {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Tous partagent vos projets, vos ressources et l'assistant.</p></div>
-            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status === 'ready' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" style={{ '--t': item.color } as React.CSSProperties} onClick={(event) => { if (item.status !== 'ready') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
+          {currentView === 'projects' && <div data-view="projects">
+            <div className="page-head"><h1 id="h-projects" tabIndex={-1} ref={titleRef}>Projets</h1><p>Vos créations Brand et Graphic restent réunies dans un même projet.</p><button type="button" className="btn primary" onClick={createLocalProject}><Icon name="plus" />Créer un projet</button></div>
+            <div className="grid">{workspaceProjects.map((project) => <a key={project.id} className="card" href={`#/studio/brand?project=${encodeURIComponent(project.id)}`}><div className="thumb"><span className="badge">Démonstration locale</span><Icon name="brand" /></div><div className="card-body"><div className="card-title">{project.title}</div><div className="card-meta">Enregistré sur cet appareil · {project.pages.length} pages</div></div></a>)}</div>
+          </div>}
+          {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Brand et Graphic partagent le même espace d’édition.</p></div>
+            <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status === 'ready' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" onClick={(event) => { if (item.status !== 'ready') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>
               <div className="studio-head"><span className="tile"><Icon name={item.icon} /></span><h2>{item.label}</h2>{item.status === 'planned' && <span className="pill">Bientôt</span>}</div><p>{item.desc}</p>
               <dl><dt>Espace de création</dt><dd>{item.surface}</dd><dt>Vos projets</dt><dd>{count ? `${count} projet${count > 1 ? 's' : ''}` : "Aucun pour l'instant"}</dd></dl>
             </a> })}</div>
           </div>}
-          {currentView === 'studio' && activeStudio && studioConfig && <div data-view="studio"><div className="sv">
+          {currentView === 'studio' && activeStudio && studioConfig && ((activeStudio.id === 'brand' || activeStudio.id === 'graphic')
+            ? <StudioWorkspace studio={activeStudio.id} projectId={projectId} onBack={() => { window.location.hash = '#/projects' }} onSwitchStudio={(id) => { window.location.hash = `#/studio/${id}?project=${encodeURIComponent(projectId)}` }} themeChoice={prefs.theme} onThemeChange={(value) => setPref('theme', value)} highContrast={prefs.contrast === 'high'} onHighContrastChange={() => setPref('contrast', prefs.contrast === 'high' ? 'normal' : 'high')} reduceMotion={prefs.motion === 'reduce'} onReduceMotionChange={() => setPref('motion', prefs.motion === 'reduce' ? 'normal' : 'reduce')} textSize={prefs.text} onTextSizeChange={(value) => setPref('text', value)} />
+            : <div data-view="studio"><div className="sv">
             <header className="sv-bar"><a className="ibtn" href="#/studios" aria-label="Retour aux studios"><Icon name="x-back" /></a><h1 id="h-studio" tabIndex={-1} ref={titleRef}>{activeStudio.label}</h1><span className="sub">— Nouveau projet</span>
               <button className="ibtn" id="undo" aria-label="Annuler la dernière modification" disabled={!studioOperations.length} onClick={() => setStudioOperations((old) => old.slice(1))}><Icon name="x-undo" /></button>
               <Todo label="Export" className="btn" onTodo={notify}><span className="sr">Exporter</span><span aria-hidden="true">Exporter</span></Todo>
             </header>
             <div className="sv-work"><div className="sv-tools" id="svTools" role="toolbar" aria-label="Outils">{studioConfig.tools.map(([tool, label], index) => <button key={tool} type="button" className="tool" aria-pressed={activeTool === index} aria-label={label} title={label} onClick={() => setActiveTool(index)}><Icon name={`x-${tool}`} /></button>)}</div>
-              <div className="sv-canvas" id="svCanvas" role="region" aria-label="Surface de création"><div className="surf">{activeStudio.id === 'graphic' && <div className="art"><b className="s1" /><b className="s2" /><span className="t">Festival<br />Lumière</span>{studioOperations.map((_, index) => <i key={index} className="el" style={{ left: `${10 + (index * 23) % 60}%`, top: `${6 + (index * 17) % 40}%`, width: `${18 + (index * 9) % 30}%` }} />)}</div>}
-                {activeStudio.id === 'brand' && <div className="board"><img src="/assets/brand/miracraft-mark.webp" alt="" width="56" height="43" /><p className="serif">Maison Solène</p><div className="sws">{['#111', '#e8e2d6', '#a87852', ...studioOperations.map((_, i) => `hsl(${(i * 67 + 200) % 360} 45% 55%)`)].map((color, i) => <i key={i} className="sw" style={{ background: color }} />)}</div><p className="spec">Identité · palette · typographie</p></div>}
+              <div className="sv-canvas" id="svCanvas" role="region" aria-label="Surface de création"><div className="surf">
                 {activeStudio.id === 'animation' && <><div className="stage"><b className="ball" /></div><div className="tl"><div className="tr"><span>Logo</span><div className="kf">{[5, 60, ...studioOperations.map((_, i) => 12 + i * 17 % 75)].map((left, i) => <i className="kd" key={i} style={{ left: `${left}%` }} />)}</div></div><div className="tr"><span>Fond</span><div className="kf" /></div><i className="ph" /></div></>}
                 {activeStudio.id === 'music' && <div className="tl">{['Piano', 'Basse', 'Percussions'].map((track, i) => <div className="tr" key={track}><span>{track}</span><div className="kf">{(i === 0 ? [4, 44] : i === 1 ? [12, 58] : [23]).map((left) => <i className="clip" key={left} style={{ left: `${left}%`, width: '24%' }} />)}{studioOperations.map((_, index) => <i className="clip" key={`new-${index}`} style={{ left: `${index * 19 % 60}%`, width: '18%' }} />)}</div></div>)}</div>}
                 {studioOperations.map((item, index) => <span className="sr" key={`${item}-${index}`}>{item}</span>)}
@@ -242,7 +249,7 @@ export function App() {
                 <div className="prompt-row"><Todo label="Ajout de contexte ou de média" className="attach" onTodo={notify}><Icon name="plus" /></Todo><span className="chips" aria-hidden="true" /><button type="submit" className="send ring" id="dockSend" aria-label="Envoyer à l'agent" aria-disabled={!studioPrompt.trim()}><Icon name="send" className="i i-send" /><Icon name="spinner" className="i spin" /></button></div>
               </form>
             </div>
-          </div></div>}
+          </div></div>)}
         </main>
       </div>
     </div>
@@ -255,7 +262,7 @@ export function App() {
       items[(index + direction + items.length) % items.length]?.focus(); event.preventDefault()
     }}>
       <button className="menu-item" role="menuitem" onClick={() => chooseStudio('auto')}><Icon name="auto" />Laisser l'assistant choisir</button><div className="menu-sep" role="separator" />
-      {readyStudios.map((item) => <button key={item.id} className="menu-item" role="menuitem" style={{ '--c': item.color } as React.CSSProperties} onClick={() => chooseStudio(item.id)}><Icon name={item.icon} />{item.label}</button>)}
+      {readyStudios.map((item) => <button key={item.id} className="menu-item" role="menuitem" onClick={() => chooseStudio(item.id)}><Icon name={item.icon} />{item.label}</button>)}
     </div></>}
     {openMenu === 'prefs' && <><button className="popover-scrim" aria-label="Fermer les préférences" onClick={() => setOpenMenu(null)} /><div className="menu" id="prefs" role="dialog" aria-label="Affichage et accessibilité" data-c="PrefsPopover">
       {settingGroup('Thème', 'theme', themeOptions)}{settingGroup('Taille du texte', 'text', textOptions)}

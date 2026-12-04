@@ -13,7 +13,7 @@ Les spécifications modulaires sont la source éditable. Le document consolidé 
 
 ## UX en cours
 
-La découverte UX et le dossier prioritaire Brand Studio sont dans [`ux/README.md`](./ux/README.md). Les besoins utilisateur non confirmés y restent explicitement des questions ou des hypothèses.
+La découverte UX et le dossier prioritaire Brand Studio sont dans [`ux/README.md`](./ux/README.md). La spécification exploratoire détaille les capacités, vues et états à tester sans les présenter comme validés.
 
 ## Historique
 

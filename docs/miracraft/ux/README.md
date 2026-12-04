@@ -33,6 +33,7 @@ La Product Foundation nomme Graphic, Brand, Product Design et Animation comme st
 
 - [`brand-studio/discovery-brief.md`](brand-studio/discovery-brief.md) — faits tirés de v1.7, décision de cadrage et inconnues de recherche.
 - [`brand-studio/priority-journey-v0.1.md`](brand-studio/priority-journey-v0.1.md) — parcours candidat à tester, avec les éléments connus séparés des hypothèses.
+- [`brand-studio/interaction-spec-v0.1.md`](brand-studio/interaction-spec-v0.1.md) — carte de vues, états, priorités et critères d’observation pour le prototype exploratoire.
 
 ## Sorties attendues avant l’implémentation UX
 
