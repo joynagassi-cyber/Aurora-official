@@ -8,11 +8,12 @@ Les ADR enregistrent les choix et leurs preuves. Un ADR proposé n'est pas une d
 | 020 | Backend NestJS | Supersédé par ADR-028 |
 | 021 | PostgreSQL + Drizzle | Supersédé par ADR-028 |
 | 022 | Stockage objet + BullMQ/Valkey | Supersédé par ADR-028 pour le socle initial |
-| 023 | Interaction, géométrie et rendu Graphic | Proposé, précisé par ADR-029 |
+| 023 | Interaction, géométrie et rendu Graphic | Remplacé pour Graphic par ADR-031 |
 | 024 | Réutiliser Graphic dans Brand | Proposé, preuve POC requise |
 | 025 | Preview, timeline et rendu Animation | Proposé, preuve POC requise |
 | 026 | Penpot ou UI native | Proposé, comparaison POC requise |
 | 027 | Model Gateway et orchestration IA | Proposé |
 | 028 | Supabase comme backend managé | Accepté dans le périmètre défini ; POC d'intégration requis |
-| 029 | Renderer Graphic et graphe de scène | Proposé ; POC comparatif requis |
+| 029 | Renderer Graphic et graphe de scène | Remplacé pour Graphic par ADR-031 |
 | 030 | Ordre de livraison Web, mobile, desktop | Accepté |
+| 031 | FigCraft socle, PhotoCraft raster, VectorCraft vecteur | Accepté — POC headless FigCraft GO WITH RESERVES |

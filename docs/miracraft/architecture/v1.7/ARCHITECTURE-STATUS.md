@@ -34,6 +34,18 @@
 - ML Kit Subject Segmentation Android est Beta, unbundled et sans SLA ; pas de dépendance obligatoire multi-plateforme.
 - Sécurité Supabase renforcée : RLS + GRANT, pas `user_metadata` pour les droits, vues `security_invoker`, fonctions `SECURITY DEFINER` privées et signées avec tests, Storage upsert et cache des URLs signées.
 
+## Amendement du 2026-12-04 — ADR-031
+
+ADR-031 remplace le principe « `GraphicDocument` natif MIRACraft + renderer interchangeable » pour la composition :
+
+- le document de composition est le document natif **FigCraft** ; PhotoCraft fournit le raster, VectorCraft le vecteur ;
+- ADR-023 et ADR-029 sont remplacés pour Graphic ; le POC CanvasKit/Paper/Fabric n'est plus le chemin de sélection du renderer ;
+- ADR-011 est amendé : un document natif par moteur, un conteneur `.miracraft` qui porte les identifiants et les migrations ;
+- la frontière est le `MiraEngineGateway` (contrat JSON versionné, hors processus), spécifié dans `docs/miracraft/integration/` ;
+- la création d'affiches est portée par D-PATER, déterministe et éditable.
+
+Preuve disponible : POC headless FigCraft — `figcraft-engine` compile sans egui et exécute création, sauvegarde, réouverture et exports PNG/SVG/PDF (GO WITH RESERVES). Les bindings headless PhotoCraft/VectorCraft et l'export inter-moteurs restent non prouvés.
+
 ## ADR à suivre
 
 - ADR-028 — Supabase : accepté dans son périmètre, POC obligatoire.
