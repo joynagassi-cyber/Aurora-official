@@ -1,0 +1,24 @@
+[package]
+name = "miracraft-headless-poc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[workspace]
+
+# Clone FigCraft attendu à côté du dépôt : <workspace>/engines/figcraft
+# (le manifeste est à <workspace>/project/tools/figcraft-poc).
+[dependencies]
+figcraft-engine = { path = "../../../engines/figcraft/crates/engine" }
+figcraft-format = { path = "../../../engines/figcraft/crates/format" }
+figcraft-render = { path = "../../../engines/figcraft/crates/render" }
+figcraft-svg = { path = "../../../engines/figcraft/crates/svg" }
+figcraft-text = { path = "../../../engines/figcraft/crates/text" }
+figcraft-doc = { path = "../../../engines/figcraft/crates/doc" }
+serde_json = "1"
+
+# Un crate hors du workspace FigCraft ne voit pas ses [patch.crates-io] : craft-pdf
+# exige le krilla vendu par craft-libs (réserve R1 du rapport POC).
+[patch.crates-io]
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "d45308b704a4c60e3538c38294b911ba6fa514f0" }

@@ -6,7 +6,9 @@ Preuve que `figcraft-engine` peut créer, modifier, sauvegarder, rouvrir et expo
 
 **Date :** 2026-12-04.
 
-> **Note de restauration.** Ce rapport a été produit dans la session du 2026-12-04. Les artefacts binaires (clone, hôte, `target/`, documents et exports) se trouvaient dans un conteneur éphémère détruit depuis. Les mesures ci-dessous sont celles du rapport d'origine ; les artefacts doivent être régénérés avec l'annexe B avant toute réutilisation. Aucune valeur n'a été réinventée.
+> **Note de restauration.** Ce rapport a été produit dans la session du 2026-12-04. Les artefacts binaires (clone, hôte, `target/`, documents et exports) se trouvaient dans un conteneur éphémère détruit depuis. Les mesures des sections 0 à 11 sont celles du rapport d'origine ; aucune valeur n'a été réinventée.
+>
+> **Rejeu effectué le 2026-12-04 (session 2).** Le POC a été reconstruit et réexécuté de bout en bout : mêmes versions, même commit, mêmes résultats sémantiques, mesures refaites et consignées en [§12](#12-rejeu-et-durcissement-session-2). Le code de l'hôte n'était pas régénérable — il est désormais versionné dans [`tools/figcraft-poc/`](../../../../tools/figcraft-poc/README.md).
 
 ## 0. Résumé exécutif
 
@@ -329,3 +331,100 @@ CARGO_TARGET_DIR=../figcraft/target cargo build
 ```
 
 Le dépôt MIRACraft n'a reçu aucun fichier, aucun commit et aucun push pendant le POC.
+
+## 12. Rejeu et durcissement (session 2)
+
+Le conteneur de la session d'origine a été détruit : clone, hôte, `target/` et exports ont disparu.
+Tout ce qui est décrit en §2 à §11 a été reconstruit depuis ce rapport, sans réutiliser d'artefact
+antérieur.
+
+### 12.1 Ce qui a été reconstruit
+
+| Étape | Commande | Résultat |
+|---|---|---|
+| Toolchain | `rustup … --default-toolchain 1.95.0 --profile minimal` | `rustc 1.95.0 (59807616e)`, `cargo 1.95.0 (f2d3ce0bd)` |
+| Clone | `git clone --filter=blob:none` du fork, puis `checkout 113ad665` | HEAD = `113ad665e38bd967f5f780252bef92d68f52f7b5`, 64 Mo |
+| Intégrité | `sha256sum Cargo.lock` | `80859e1d416a5a5ebded8b9fdf9de06d81ebae293a0dde022b61d88168554830` — identique |
+| Moteur | `CARGO_PROFILE_DEV_DEBUG=0 cargo build -p figcraft-engine -j 2` | `Finished` en 11 min 34 s |
+| Hôte | `cargo build` depuis `tools/figcraft-poc` | 3,6 s puis 2,8 s (dépendances chaudes) |
+| Scénario | `miracraft-headless-poc artifacts` | code retour 0, 430–458 ms |
+
+Le graphe est inchangé : 296 paquets uniques, et `cargo tree -i` renvoie 0 ligne pour `egui`,
+`eframe`, `winit`, `wgpu`, `accesskit`, `rfd` et `figcraft-ui-egui`. L'indépendance du moteur vis-à-vis
+de l'interface est donc confirmée sur un clone neuf.
+
+### 12.2 Mesures refaites
+
+| Mesure | Rapport d'origine | Rejeu | Écart |
+|---|---|---|---|
+| Build `figcraft-engine` | 8 min 08 s | 11 min 34 s | +3 min 26 s (inclut le téléchargement des dépendances git, `debug=0`) |
+| Taille de `target/` | 10 Go (15 Go avant nettoyage) | **2,1 Go** | **−79 %** |
+| Build de l'hôte | 4,05 s | 3,61 s / 2,81 s | − |
+| Scénario | 602 ms | 430–458 ms | − |
+| `miracraft-poc.figcraft` | 7 941 o | 1 293 o | −6 648 o |
+| `miracraft-poc.png` | 23 587 o | 22 607 o | −980 o |
+| `miracraft-poc.svg` | 28 831 o | 26 813 o | −2 018 o |
+| `miracraft-poc.pdf` | 12 004 o | 11 976 o | −28 o |
+
+**Gain principal : `CARGO_PROFILE_DEV_DEBUG=0`.** Le profil debug sans info de débogage ramène la
+cible de 10 Go à 2,1 Go, sans changer le temps d'exécution du scénario. Sur une machine à 25 Go de
+disque, c'est la différence entre un build qui tient et un build qui échoue. `-j 2` borne la RAM.
+Ces deux variables sont maintenant la recette par défaut (`tools/figcraft-poc/README.md`).
+
+Les écarts de taille des artefacts viennent du fait que le code de l'hôte d'origine était perdu :
+il a été réécrit depuis la description du scénario (§6.1), sans thumbnail ni historique de versions
+dans la sauvegarde. Les contrôles sémantiques, eux, sont identiques.
+
+### 12.3 Déterminisme
+
+Deux exécutions indépendantes, répertoires de sortie différents :
+
+```
+6741c9c488f6c24559614a1430b62488cb7a886bdfd6ca6fda87e79d51609bab  miracraft-poc.figcraft
+b3b9e970df8c54e82231136a283afd5e9da91dcaf70c83e54c5116b0e150582a  miracraft-poc.png
+2c07d01f2d93bfe2fa14f46c98db6592b65095a4997c6644cf5e1eef235f0625  miracraft-poc.svg
+d44a1cfcc76488d489c83e1a7e3a80d01a3da9cec322817900972933e86acda5  miracraft-poc.pdf
+```
+
+Les quatre empreintes sont identiques d'une exécution à l'autre : document, raster, vectoriel et PDF
+sont reproductibles pour ce scénario, sur cette machine et cette version de polices.
+
+### 12.4 Vérifications indépendantes des exports
+
+| Contrôle | Méthode | Résultat |
+|---|---|---|
+| Raster | histogramme des pixels (`Pillow`) | 1280×800, 82 couleurs ; 873 377 px `#F8FAFC`, 133 416 px `#1D4ED8`, 7 370 px `#0F172A`, 3 468 px `#334155` |
+| Rendu visuel | inspection de l'image | titre, carte arrondie décalée à x=56, texte accentué « Créé, modifié, sauvegardé et rouvert sans interface. » |
+| Vectoriel | contenu du SVG | `<svg width="640" height="400">`, fond `#F8FAFC`, carte `#1D4ED8` avec rayons, glyphes en `<path>` |
+| PDF | `pypdf` | 1 page, MediaBox 640×400 pt, `extract_text()` → `MIRACraft x FigCraft` + la ligne de corps |
+| Texte mesuré | JSON de l'hôte | `Title` = 321 px, `Body` = 420 px (jamais `1.0`) → polices chargées |
+
+**Correction de la réserve R6.** Le rapport d'origine indiquait un PDF au texte non sélectionnable.
+Le rejeu montre l'inverse : `frames_pdf` embarque une police Type0 (DejaVu Sans) avec table
+`ToUnicode`, et `pypdf` extrait le texte exact, accents compris. R6 est donc close pour ce chemin
+d'export ; elle ne concernerait qu'un export vectorisé explicite.
+
+### 12.5 Réserves après rejeu
+
+| # | État |
+|---|---|
+| R1 (patchs Cargo) | **Confirmée et reproduite** : sans le `[patch.crates-io]` krilla, l'hôte hors workspace ne compile pas. Le patch est dans `tools/figcraft-poc/Cargo.toml`. |
+| R2 (polices) | Confirmée : `scan_system_fonts_on_demand()` est indispensable ; la famille par défaut reste absente, le rendu tombe sur DejaVu. |
+| R3 (API interne) | Confirmée : commit épinglé + hôte mince + tests de contrat restent la mitigation. |
+| R4 (poids du build) | **Réduite** : 2,1 Go au lieu de 10 Go avec `CARGO_PROFILE_DEV_DEBUG=0`. Le temps de build à froid reste de ~11 min. |
+| R5 (périmètre du scénario) | Inchangée : formes, textes, fills seulement. |
+| R6 (PDF non sélectionnable) | **Close** : texte extractible (§12.4). |
+| R7 (plateformes) | Inchangée : Linux x86_64 uniquement. |
+| R8 (token des forks) | Inchangée : lecture seule sur les forks. |
+
+### 12.6 Ce qui reste à faire
+
+1. **Crate gateway `mira-engine-figcraft`** — perdu avec le conteneur ; à réécrire. Les 9 opérations,
+   les 24 commandes curatées, les codes d'erreur, les révisions et l'idempotence sont spécifiés au
+   §11 et dans `engine-gateway.md`. C'est le prochain jalon, et il doit être versionné dans le dépôt.
+2. **Polices** — embarquer Inter (OFL) pour des métriques déterministes.
+3. **Profil release et WASM** — non mesurés.
+4. **Deuxième scénario** — images, auto-layout, composants, undo, gros fichier.
+
+Leçon de la session : tout ce qui n'est pas dans le dépôt est perdu avec le conteneur. Le clone, la
+toolchain et les artefacts sont régénérables ; le code de l'hôte ne l'était pas, il l'est maintenant.
