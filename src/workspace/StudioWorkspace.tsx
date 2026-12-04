@@ -1,0 +1,880 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ChangeEvent, CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
+import { Icon } from '../miracraft-icons'
+import messages from '../registry/studio-workspace.i18n.json'
+import { clone, convertDimension, createAgentPatch, displayDimensionInPx, formatPresets, makeId } from './model'
+import type { AgentEvent, AgentProposal, ArtboardPage, CanvasObject, GraphicDocument, HistoryEntry, StudioMode, ToolId, Unit } from './model'
+import { duplicateWorkspaceDocument, getWorkspaceDocument, saveWorkspaceDocument } from './repository'
+import './studio-workspace.css'
+
+type Lang = 'fr' | 'en'
+type Position = 'left' | 'center' | 'right'
+type ThemeChoice = 'system' | 'light' | 'dark'
+type SaveState = 'saved' | 'saving' | 'failed'
+type ResizeEffect = 'scale' | 'crop' | 'variant'
+type WorkspaceProps = {
+  studio: StudioMode
+  projectId: string
+  onBack: () => void
+  onSwitchStudio: (studio: StudioMode) => void
+  themeChoice: ThemeChoice
+  onThemeChange: (theme: ThemeChoice) => void
+  highContrast: boolean
+  onHighContrastChange: () => void
+  reduceMotion: boolean
+  onReduceMotionChange: () => void
+  textSize: 'md' | 'lg' | 'xl'
+  onTextSizeChange: (size: 'md' | 'lg' | 'xl') => void
+}
+
+type Message = { id: string; role: 'user' | 'agent'; text: string }
+type PageMenuState = { id: string; x: number; y: number } | null
+type NumberControlProps = { label: string; value: number; unit?: string; onCommit: (value: number) => void; min?: number; max?: number; step?: number }
+
+const STORAGE_LANGUAGE = 'miracraft.workspace.language.v1'
+const STORAGE_POSITION = 'miracraft.workspace.agent-position.v1'
+const locale = messages as Record<Lang, Record<string, string>>
+const units: Unit[] = ['px', 'mm', 'cm', 'in', 'pt']
+const unitNames: Record<Lang, Record<Unit, string>> = {
+  fr: { px: 'Pixels', mm: 'Millimètres', cm: 'Centimètres', in: 'Pouces', pt: 'Points' },
+  en: { px: 'Pixels', mm: 'Millimeters', cm: 'Centimeters', in: 'Inches', pt: 'Points' },
+}
+const toolNames: Record<ToolId, string> = { select: 'select', text: 'textTool', shape: 'shape', image: 'image', path: 'path' }
+
+function readLanguage(): Lang {
+  try { return window.localStorage.getItem(STORAGE_LANGUAGE) === 'en' ? 'en' : 'fr' } catch { return 'fr' }
+}
+function readPosition(): Position {
+  try {
+    const value = window.localStorage.getItem(STORAGE_POSITION)
+    return value === 'left' || value === 'right' ? value : 'center'
+  } catch { return 'center' }
+}
+function readDocument(projectId: string) {
+  return clone(getWorkspaceDocument(projectId))
+}
+function applyTemplate(template: string, values: Record<string, string | number>) {
+  return Object.entries(values).reduce((result, [key, value]) => result.replace(new RegExp(`\\{${key}\\}`, 'g'), String(value)), template)
+}
+function getObject(document: GraphicDocument, pageId: string, objectId?: string) {
+  return document.pages.find((page) => page.id === pageId)?.objects.find((object) => object.id === objectId)
+}
+function resizedContent(page: ArtboardPage, width: number, height: number, unit: Unit, dpi: number, scale: boolean) {
+  const oldWidthInNextUnit = convertDimension(page.width, page.unit, unit, dpi)
+  const oldHeightInNextUnit = convertDimension(page.height, page.unit, unit, dpi)
+  const sx = oldWidthInNextUnit ? width / oldWidthInNextUnit : 1
+  const sy = oldHeightInNextUnit ? height / oldHeightInNextUnit : 1
+  const objects = page.objects.map((object) => {
+    const converted = {
+      ...object,
+      x: convertDimension(object.x, page.unit, unit, dpi),
+      y: convertDimension(object.y, page.unit, unit, dpi),
+      width: convertDimension(object.width, page.unit, unit, dpi),
+      height: convertDimension(object.height, page.unit, unit, dpi),
+      fontSize: object.fontSize ? convertDimension(object.fontSize, page.unit, unit, dpi) : undefined,
+    }
+    if (!scale) return converted
+    return { ...converted, x: converted.x * sx, y: converted.y * sy, width: converted.width * sx, height: converted.height * sy, fontSize: converted.fontSize ? converted.fontSize * Math.min(sx, sy) : undefined }
+  })
+  return objects
+}
+function patchedObjects(page: ArtboardPage, proposal?: AgentProposal | null): CanvasObject[] {
+  if (!proposal || proposal.pageId !== page.id) return page.objects
+  if (proposal.patch.kind === 'variant') return page.objects
+  if (proposal.patch.kind === 'add') return [...page.objects, proposal.patch.object]
+  const patch = proposal.patch
+  return page.objects.map((object) => object.id === patch.objectId && !object.locked ? { ...object, ...patch.changes } : object)
+}
+
+function NumberControl({ label, value, unit, onCommit, min = -16000, max = 16000, step = 1 }: NumberControlProps) {
+  const [draft, setDraft] = useState(String(value))
+  useEffect(() => setDraft(String(value)), [value])
+  const commit = () => {
+    const parsed = Number(draft)
+    if (!Number.isFinite(parsed) || draft.trim() === '') { setDraft(String(value)); return }
+    onCommit(Math.max(min, Math.min(max, parsed)))
+  }
+  return <label className="mc-field mc-number-field">
+    <span>{label}</span>
+    <span className="mc-number-wrap"><input type="number" value={draft} min={min} max={max} step={step} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === 'Enter') { commit(); event.currentTarget.blur() } }} /><small>{unit}</small></span>
+  </label>
+}
+
+function PageThumbnail({ page, selected }: { page: ArtboardPage; selected: boolean }) {
+  return <svg className="mc-page-thumbnail" viewBox={`0 0 ${page.width} ${page.height}`} aria-hidden="true" data-selected={selected}>
+    <rect x="0" y="0" width={page.width} height={page.height} fill={page.background} />
+    {page.objects.filter((object) => object.visible).slice(0, 14).map((object) => object.kind === 'text'
+      ? <rect key={object.id} x={object.x} y={object.y} width={object.width} height={Math.max(object.fontSize ?? 20, 12)} rx="6" fill={object.fill} opacity=".82" />
+      : object.kind === 'ellipse'
+        ? <ellipse key={object.id} cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={object.fill} />
+        : <rect key={object.id} x={object.x} y={object.y} width={object.width} height={object.height} fill={object.kind === 'image' ? 'var(--mc-s3)' : object.fill} />)}
+  </svg>
+}
+
+function CanvasObjectView({ object, selected, ghost = false, dimmed = false, onPointerDown }: {
+  object: CanvasObject
+  selected: boolean
+  ghost?: boolean
+  dimmed?: boolean
+  onPointerDown?: (event: ReactPointerEvent<SVGGElement>, id: string) => void
+}) {
+  const objectStyle = { opacity: dimmed ? 0.35 : 1, cursor: object.locked ? 'not-allowed' : 'move' } as CSSProperties
+  const textLines = (object.text ?? '').split('\n')
+  return <g data-object-id={object.id} className={`mc-object${selected ? ' is-selected' : ''}${ghost ? ' is-ghost' : ''}${object.locked ? ' is-locked' : ''}`} style={objectStyle} onPointerDown={onPointerDown ? (event) => onPointerDown(event, object.id) : undefined}>
+    {!object.visible && !ghost ? null : object.kind === 'ellipse'
+      ? <ellipse cx={object.x + object.width / 2} cy={object.y + object.height / 2} rx={object.width / 2} ry={object.height / 2} fill={object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />
+      : object.kind === 'text'
+        ? <text x={object.x} y={object.y + (object.fontSize ?? 28)} fill={object.fill} fontSize={object.fontSize ?? 28} fontFamily="var(--mc-font)" fontWeight="500">{textLines.map((line, index) => <tspan key={`${index}-${line}`} x={object.x} dy={index === 0 ? 0 : (object.fontSize ?? 28) * 1.15}>{line}</tspan>)}</text>
+        : object.kind === 'path'
+          ? <path d={`M ${object.x} ${object.y + object.height} L ${object.x + object.width / 2} ${object.y} L ${object.x + object.width} ${object.y + object.height}`} fill="none" stroke={object.stroke === 'none' ? object.fill : object.stroke} strokeWidth={Math.max(object.strokeWidth, 2)} />
+          : object.kind === 'image' && object.imageData
+            ? <image href={object.imageData} x={object.x} y={object.y} width={object.width} height={object.height} preserveAspectRatio="xMidYMid slice" />
+            : <rect x={object.x} y={object.y} width={object.width} height={object.height} rx={object.kind === 'image' ? 12 : 0} fill={object.kind === 'image' ? 'var(--mc-s2)' : object.fill} stroke={object.stroke === 'none' ? undefined : object.stroke} strokeWidth={object.strokeWidth} />}
+    {selected && !ghost && <g className="mc-selection-outline" pointerEvents="none">
+      <rect x={object.x - 2} y={object.y - 2} width={object.width + 4} height={object.height + 4} fill="none" stroke="var(--mc-sel-1)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <rect x={object.x - 3} y={object.y - 3} width={object.width + 6} height={object.height + 6} fill="none" stroke="var(--mc-sel-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      {[ [object.x - 4, object.y - 4], [object.x + object.width / 2 - 4, object.y - 4], [object.x + object.width - 4, object.y - 4], [object.x - 4, object.y + object.height / 2 - 4], [object.x + object.width - 4, object.y + object.height / 2 - 4], [object.x - 4, object.y + object.height - 4], [object.x + object.width / 2 - 4, object.y + object.height - 4], [object.x + object.width - 4, object.y + object.height - 4] ].map(([x, y], index) => <rect key={index} x={x} y={y} width="8" height="8" fill="var(--mc-sel-1)" stroke="var(--mc-sel-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
+    </g>}
+  </g>
+}
+
+function ProposalCard({ proposal, status, stale, onAccept, onAdjust, onReject, t }: {
+  proposal: AgentProposal
+  status: string
+  stale: boolean
+  onAccept: () => void
+  onAdjust: () => void
+  onReject: () => void
+  t: (key: string, vars?: Record<string, string | number>) => string
+}) {
+  return <section className={`mc-proposal-card${stale ? ' is-stale' : ''}`} aria-labelledby={`proposal-${proposal.id}`}>
+    <div className="mc-proposal-heading"><span className="mc-proposal-icon"><Icon name="auto" /></span><div><h3 id={`proposal-${proposal.id}`}>{t('proposalTitle')}</h3><p>{stale ? t('proposalStale') : t('proposalWaiting')}</p></div></div>
+    <p className="mc-proposal-summary">{proposal.summary}</p>
+    <span className="mc-proposal-state">{status}</span>
+    <div className="mc-proposal-actions">
+      <button type="button" className="mc-button mc-button--quiet" onClick={onReject}>{t('proposalReject')}</button>
+      <button type="button" className="mc-button mc-button--secondary" onClick={onAdjust}>{t('proposalAdjust')}</button>
+      <button type="button" className="mc-button mc-button--action" disabled={stale} onClick={onAccept}>{t('proposalAccept')}</button>
+    </div>
+  </section>
+}
+
+export function StudioWorkspace({ studio, projectId, onBack, onSwitchStudio, themeChoice, onThemeChange, highContrast, onHighContrastChange, reduceMotion, onReduceMotionChange, textSize, onTextSizeChange }: WorkspaceProps) {
+  const [document, setDocument] = useState<GraphicDocument>(() => readDocument(projectId))
+  const documentRef = useRef(document)
+  const [activePageId, setActivePageId] = useState(() => readDocument(projectId).pages.find((page) => page.mode === studio)?.id ?? readDocument(projectId).pages[0]?.id ?? '')
+  const [activeTool, setActiveTool] = useState<ToolId>('select')
+  const [selectedObjectId, setSelectedObjectId] = useState<string | undefined>()
+  const [panelTab, setPanelTab] = useState<'properties' | 'objects'>('properties')
+  const [history, setHistory] = useState<HistoryEntry[]>([])
+  const [redoStack, setRedoStack] = useState<HistoryEntry[]>([])
+  const [saveState, setSaveState] = useState<SaveState>('saved')
+  const [toast, setToast] = useState('')
+  const [lang, setLang] = useState<Lang>(readLanguage)
+  const [agentPosition, setAgentPosition] = useState<Position>(readPosition)
+  const [agentPrompt, setAgentPrompt] = useState('')
+  const [runState, setRunState] = useState<'idle' | 'thinking' | 'planning' | 'ready' | 'failed'>('idle')
+  const [events, setEvents] = useState<AgentEvent[]>([])
+  const [proposal, setProposal] = useState<AgentProposal | null>(null)
+  const [messagesInChat, setMessagesInChat] = useState<Message[]>([])
+  const [zoom, setZoom] = useState(50)
+  const [pageMenu, setPageMenu] = useState<PageMenuState>(null)
+  const [renamePageId, setRenamePageId] = useState<string | null>(null)
+  const [renamePageDraft, setRenamePageDraft] = useState('')
+  const [deletePageId, setDeletePageId] = useState<string | null>(null)
+  const [dimensionOpen, setDimensionOpen] = useState(false)
+  const [dimensionDraft, setDimensionDraft] = useState({ width: '1080', height: '1350', unit: 'px' as Unit, dpi: '300', effect: 'scale' as ResizeEffect, lockRatio: false })
+  const [resizeError, setResizeError] = useState('')
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mobilePagesOpen, setMobilePagesOpen] = useState(false)
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [propertiesOpen, setPropertiesOpen] = useState(false)
+  const [draggedPage, setDraggedPage] = useState<string | null>(null)
+  const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null)
+  const [agentBusy, setAgentBusy] = useState(false)
+  const [showOriginal, setShowOriginal] = useState(false)
+  const [lastSaveError, setLastSaveError] = useState('')
+  const [currentProjectTitle, setCurrentProjectTitle] = useState(document.title)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const titleInputRef = useRef<HTMLInputElement>(null)
+  const renamePageInputRef = useRef<HTMLInputElement>(null)
+  const timersRef = useRef<number[]>([])
+  const keyboardActionsRef = useRef<{ undo: () => void; redo: () => void; reorder: (pageId: string, direction: -1 | 1) => void }>({ undo: () => {}, redo: () => {}, reorder: () => {} })
+  const dragRef = useRef<{ id: string; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null)
+  const dragPreviewRef = useRef<{ id: string; x: number; y: number } | null>(null)
+  const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null)
+
+  const t = useCallback((key: string, vars?: Record<string, string | number>) => {
+    const value = locale[lang][key] ?? locale.fr[key] ?? key
+    return vars ? applyTemplate(value, vars) : value
+  }, [lang])
+  const activePage = document.pages.find((page) => page.id === activePageId) ?? document.pages[0]
+  const fitPageId = activePage?.id
+  const fitPageWidth = activePage?.width
+  const fitPageHeight = activePage?.height
+  const fitPageUnit = activePage?.unit
+  const fitPageDpi = activePage?.dpi
+  const selectedObject = activePage ? getObject(document, activePage.id, selectedObjectId) : undefined
+  const currentPosition = viewportWidth < 1280 ? 'center' : agentPosition
+  const mappedPagePresets = useMemo(() => formatPresets.map((preset) => ({ ...preset, label: t(`format${preset.id[0].toUpperCase()}${preset.id.slice(1)}`) })), [t])
+  const translatedTool = (tool: ToolId) => t(toolNames[tool])
+
+  const notify = useCallback((text: string) => {
+    setToast(text)
+    const timer = window.setTimeout(() => setToast(''), 3500)
+    timersRef.current.push(timer)
+  }, [])
+
+  const commitDocument = useCallback((nextValue: GraphicDocument, label: string) => {
+    const before = clone(documentRef.current)
+    const next = clone(nextValue)
+    next.revision = before.revision + 1
+    next.updatedAt = new Date().toISOString()
+    documentRef.current = next
+    setDocument(next)
+    setCurrentProjectTitle(next.title)
+    setHistory((items) => [...items.slice(-49), { label, before, after: clone(next) }])
+    setRedoStack([])
+    setProposal((previous) => previous && previous.state === 'awaiting_approval' ? { ...previous, state: 'stale' } : previous)
+    setRunState((state) => state === 'ready' ? state : 'idle')
+  }, [])
+
+  useEffect(() => {
+    const next = readDocument(projectId)
+    documentRef.current = next
+    setDocument(next)
+    setCurrentProjectTitle(next.title)
+    setActivePageId(next.pages.find((page) => page.mode === studio)?.id ?? next.pages[0]?.id ?? '')
+    setSelectedObjectId(undefined)
+    setHistory([])
+    setRedoStack([])
+    setProposal(null)
+  }, [projectId, studio])
+
+  useEffect(() => {
+    const updateWidth = () => setViewportWidth(window.innerWidth)
+    window.addEventListener('resize', updateWidth)
+    return () => window.removeEventListener('resize', updateWidth)
+  }, [])
+
+  useEffect(() => {
+    const viewport = canvasRef.current
+    if (!viewport || fitPageId === undefined || fitPageWidth === undefined || fitPageHeight === undefined || !fitPageUnit || fitPageDpi === undefined) return
+    const fitPage = () => {
+      const width = displayDimensionInPx(fitPageWidth, fitPageUnit, fitPageDpi)
+      const height = displayDimensionInPx(fitPageHeight, fitPageUnit, fitPageDpi)
+      const fit = Math.min((viewport.clientWidth - 64) / width, (viewport.clientHeight - 92) / height) * 100
+      setZoom(Math.max(10, Math.min(200, Math.floor(fit))))
+    }
+    const observer = new ResizeObserver(fitPage)
+    observer.observe(viewport)
+    fitPage()
+    return () => observer.disconnect()
+  }, [fitPageId, fitPageWidth, fitPageHeight, fitPageUnit, fitPageDpi])
+
+  useEffect(() => {
+    let alive = true
+    setSaveState('saving')
+    const timer = window.setTimeout(() => {
+      try {
+        saveWorkspaceDocument(document)
+        if (alive) { setSaveState('saved'); setLastSaveError('') }
+      } catch (error) {
+        if (alive) { setSaveState('failed'); setLastSaveError(error instanceof Error ? error.message : 'storage') }
+      }
+    }, 240)
+    return () => { alive = false; window.clearTimeout(timer) }
+  }, [document])
+
+  useEffect(() => {
+    window.document.documentElement.lang = lang
+    try { window.localStorage.setItem(STORAGE_LANGUAGE, lang) } catch { /* preference remains available in this session */ }
+  }, [lang])
+  useEffect(() => {
+    try { window.localStorage.setItem(STORAGE_POSITION, agentPosition) } catch { /* preference remains available in this session */ }
+  }, [agentPosition])
+  useEffect(() => {
+    const focus = window.setTimeout(() => { if (renamePageId) renamePageInputRef.current?.focus() }, 0)
+    return () => window.clearTimeout(focus)
+  }, [renamePageId])
+  useEffect(() => () => timersRef.current.forEach((timer) => window.clearTimeout(timer)), [])
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const editing = target?.matches('input,textarea,select,[contenteditable="true"]')
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+        event.preventDefault()
+        if (event.shiftKey) keyboardActionsRef.current.redo(); else keyboardActionsRef.current.undo()
+        return
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); keyboardActionsRef.current.redo(); return }
+      if (event.key === 'Escape') {
+        setPageMenu(null); setHistoryOpen(false); setSettingsOpen(false); setDimensionOpen(false); setShareOpen(false); setExportOpen(false); setMobilePagesOpen(false)
+        if (proposal?.state === 'awaiting_approval') setProposal((current) => current ? { ...current, state: 'rejected' } : null)
+      }
+      if (!editing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        const shortcuts: Record<string, ToolId> = { v: 'select', t: 'text', r: 'shape', i: 'image', p: 'path' }
+        if (shortcuts[event.key.toLowerCase()]) { setActiveTool(shortcuts[event.key.toLowerCase()]); event.preventDefault() }
+        if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown') && activePage) { keyboardActionsRef.current.reorder(activePage.id, event.key === 'ArrowUp' ? -1 : 1); event.preventDefault() }
+        if (event.key === '/' && !editing) { window.document.getElementById('mc-agent-input')?.focus(); event.preventDefault() }
+      }
+    }
+    const onDown = (event: KeyboardEvent) => { if (event.altKey) setShowOriginal(true) }
+    const onUp = (event: KeyboardEvent) => { if (!event.altKey) setShowOriginal(false) }
+    window.document.addEventListener('keydown', onKey)
+    window.document.addEventListener('keydown', onDown)
+    window.document.addEventListener('keyup', onUp)
+    return () => { window.document.removeEventListener('keydown', onKey); window.document.removeEventListener('keydown', onDown); window.document.removeEventListener('keyup', onUp) }
+  }, [proposal, activePage])
+
+  useEffect(() => {
+    const onPointer = (event: PointerEvent) => {
+      if (pageMenu && !(event.target as HTMLElement).closest('.mc-page-menu, .mc-page-menu-trigger')) setPageMenu(null)
+      if (menuPosition && !(event.target as HTMLElement).closest('.mc-agent-position-menu')) setMenuPosition(null)
+    }
+    window.document.addEventListener('pointerdown', onPointer)
+    return () => window.document.removeEventListener('pointerdown', onPointer)
+  }, [pageMenu, menuPosition])
+
+  function undoDocument() {
+    setHistory((items) => {
+      const last = items[items.length - 1]
+      if (!last) return items
+      setRedoStack((redo) => [...redo, last])
+      const next = clone(last.before)
+      next.revision = documentRef.current.revision + 1
+      next.updatedAt = new Date().toISOString()
+      documentRef.current = next
+      setDocument(next)
+      setCurrentProjectTitle(next.title)
+      setProposal((current) => current ? { ...current, state: 'stale' } : null)
+      notify(t('undo'))
+      return items.slice(0, -1)
+    })
+  }
+  function redoDocument() {
+    setRedoStack((items) => {
+      const last = items[items.length - 1]
+      if (!last) return items
+      setHistory((historyItems) => [...historyItems, last])
+      const next = clone(last.after)
+      next.revision = documentRef.current.revision + 1
+      next.updatedAt = new Date().toISOString()
+      documentRef.current = next
+      setDocument(next)
+      setCurrentProjectTitle(next.title)
+      setProposal((current) => current ? { ...current, state: 'stale' } : null)
+      notify(t('redo'))
+      return items.slice(0, -1)
+    })
+  }
+  function restoreRevision(entry: HistoryEntry) {
+    const restored = clone(entry.before)
+    commitDocument(restored, t('documentRevision', { revision: restored.revision }))
+    setHistoryOpen(false)
+  }
+  function forkDocument() {
+    const fork = duplicateWorkspaceDocument(documentRef.current)
+    notify(t('documentRevision', { revision: fork.revision }))
+    window.location.hash = `#/studio/${studio}?project=${encodeURIComponent(fork.id)}`
+  }
+
+  function editDocument(mutator: (draft: GraphicDocument) => void, label: string) {
+    const next = clone(documentRef.current)
+    mutator(next)
+    commitDocument(next, label)
+  }
+  function updatePage(mutator: (page: ArtboardPage) => void, label: string) {
+    if (!activePage) return
+    editDocument((draft) => { const page = draft.pages.find((item) => item.id === activePage.id); if (page) mutator(page) }, label)
+  }
+  function updateObject(objectId: string, changes: Partial<CanvasObject>, label = t('properties')) {
+    if (!activePage) return
+    const object = getObject(documentRef.current, activePage.id, objectId)
+    if (!object || object.locked) return
+    updatePage((page) => { page.objects = page.objects.map((item) => item.id === objectId ? { ...item, ...changes } : item) }, label)
+  }
+  function updateSelected(changes: Partial<CanvasObject>, label?: string) {
+    if (selectedObject) updateObject(selectedObject.id, changes, label)
+  }
+
+  function newObject(kind: CanvasObject['kind'], x: number, y: number): CanvasObject {
+    const short = kind === 'text' ? t('textTool') : kind === 'image' ? t('image') : kind === 'path' ? t('path') : t('shape')
+    return { id: makeId('object'), name: `${short} ${activePage?.objects.length ? activePage.objects.length + 1 : 1}`, kind,
+      x: Math.max(0, Math.round(x)), y: Math.max(0, Math.round(y)), width: Math.round(activePage!.width * (kind === 'text' ? 0.58 : 0.3)), height: Math.round(activePage!.height * (kind === 'text' ? 0.1 : 0.22)),
+      fill: kind === 'text' ? 'var(--mc-text)' : '#ECF0FD', stroke: '#000000', strokeWidth: 2,
+      ...(kind === 'text' ? { text: t('agentProposedText'), fontSize: Math.max(24, Math.round(activePage!.width * 0.055)) } : {}), visible: true, locked: false }
+  }
+  function screenToDocument(event: ReactPointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>) {
+    const svg = svgRef.current
+    const matrix = svg?.getScreenCTM()
+    if (!svg || !matrix) return { x: 0, y: 0 }
+    const point = svg.createSVGPoint()
+    point.x = event.clientX
+    point.y = event.clientY
+    const transformed = point.matrixTransform(matrix.inverse())
+    return { x: transformed.x, y: transformed.y }
+  }
+  function handleCanvasClick(event: React.MouseEvent<SVGSVGElement>) {
+    if (event.target !== event.currentTarget || !activePage || activeTool === 'select' || activeTool === 'image') return
+    const point = screenToDocument(event)
+    const objectKind = activeTool === 'text' ? 'text' : activeTool === 'path' ? 'path' : 'rect'
+    const object = newObject(objectKind, point.x, point.y)
+    updatePage((page) => { page.objects.push(object) }, t('objectAdded'))
+    setSelectedObjectId(object.id)
+    setActiveTool('select')
+  }
+  function handleObjectPointerDown(event: ReactPointerEvent<SVGGElement>, id: string) {
+    if (activeTool !== 'select' || !activePage) return
+    event.stopPropagation()
+    setSelectedObjectId(id)
+    setPanelTab('properties')
+    const object = getObject(documentRef.current, activePage.id, id)
+    if (!object || object.locked) return
+    const point = screenToDocument(event as unknown as ReactPointerEvent<SVGSVGElement>)
+    dragRef.current = { id, startX: point.x, startY: point.y, originX: object.x, originY: object.y, moved: false }
+    svgRef.current?.setPointerCapture(event.pointerId)
+  }
+  function handleCanvasPointerMove(event: ReactPointerEvent<SVGSVGElement>) {
+    const drag = dragRef.current
+    if (!drag || !activePage) return
+    const point = screenToDocument(event)
+    const dx = point.x - drag.startX
+    const dy = point.y - drag.startY
+    drag.moved = drag.moved || Math.abs(dx) + Math.abs(dy) > 2
+    const next = { id: drag.id, x: Math.max(0, Math.min(activePage.width, drag.originX + dx)), y: Math.max(0, Math.min(activePage.height, drag.originY + dy)) }
+    dragPreviewRef.current = next
+    setDragPreview(next)
+  }
+  function handleCanvasPointerUp() {
+    const drag = dragRef.current
+    const preview = dragPreviewRef.current
+    dragRef.current = null
+    dragPreviewRef.current = null
+    setDragPreview(null)
+    if (drag?.moved && preview) updateObject(drag.id, { x: Math.round(preview.x), y: Math.round(preview.y) }, t('position'))
+  }
+
+  function addPage(mode: StudioMode = studio) {
+    const page: ArtboardPage = { id: makeId('page'), name: mode === 'brand' ? `Identité ${documentRef.current.pages.length + 1}` : `Visuel ${documentRef.current.pages.length + 1}`, mode,
+      width: 1080, height: mode === 'brand' ? 1080 : 1350, unit: 'px', dpi: 300, background: '#FBFCFF', releaseId: documentRef.current.brand.releaseId, objects: [] }
+    editDocument((draft) => { draft.pages.push(page) }, t('addPage'))
+    setActivePageId(page.id)
+    setSelectedObjectId(undefined)
+  }
+  function duplicatePage(pageId: string) {
+    const source = documentRef.current.pages.find((page) => page.id === pageId)
+    if (!source) return
+    const copy = clone(source)
+    copy.id = makeId('page')
+    copy.name = `${source.name} — copie`
+    copy.objects = source.objects.map((object) => ({ ...clone(object), id: makeId('object') }))
+    editDocument((draft) => { const index = draft.pages.findIndex((page) => page.id === pageId); draft.pages.splice(index + 1, 0, copy) }, t('duplicate'))
+    setActivePageId(copy.id)
+    setPageMenu(null)
+  }
+  function renamePage(pageId: string, name: string) {
+    const value = name.trim()
+    if (!value) { setRenamePageId(null); return }
+    editDocument((draft) => { const page = draft.pages.find((item) => item.id === pageId); if (page) page.name = value }, t('rename'))
+    setRenamePageId(null)
+  }
+  function reorderPage(pageId: string, direction: -1 | 1) {
+    const index = documentRef.current.pages.findIndex((page) => page.id === pageId)
+    const to = index + direction
+    if (index < 0 || to < 0 || to >= documentRef.current.pages.length) return
+    editDocument((draft) => { const [page] = draft.pages.splice(index, 1); draft.pages.splice(to, 0, page) }, t(direction < 0 ? 'moveUp' : 'moveDown'))
+    setPageMenu(null)
+  }
+  function movePageByDrop(targetId: string) {
+    if (!draggedPage || draggedPage === targetId) return
+    editDocument((draft) => {
+      const from = draft.pages.findIndex((page) => page.id === draggedPage)
+      const to = draft.pages.findIndex((page) => page.id === targetId)
+      if (from < 0 || to < 0) return
+      const [page] = draft.pages.splice(from, 1)
+      draft.pages.splice(to, 0, page)
+    }, t('pages'))
+    setDraggedPage(null)
+  }
+  function confirmDeletePage() {
+    if (!deletePageId || documentRef.current.pages.length <= 1) { setDeletePageId(null); return }
+    const removedIndex = documentRef.current.pages.findIndex((page) => page.id === deletePageId)
+    editDocument((draft) => { draft.pages = draft.pages.filter((page) => page.id !== deletePageId) }, t('delete'))
+    if (activePageId === deletePageId) setActivePageId(documentRef.current.pages[Math.max(0, removedIndex - 1)]?.id ?? documentRef.current.pages[0].id)
+    setSelectedObjectId(undefined)
+    setDeletePageId(null)
+    notify(t('deletePageBody'))
+  }
+
+  function openDimensionEditor() {
+    if (!activePage) return
+    setDimensionDraft({ width: String(activePage.width), height: String(activePage.height), unit: activePage.unit, dpi: String(activePage.dpi), effect: 'scale', lockRatio: false })
+    setResizeError('')
+    setDimensionOpen(true)
+  }
+  function setDraftDimension(key: 'width' | 'height', value: string) {
+    setDimensionDraft((current) => {
+      if (!current.lockRatio || !activePage) return { ...current, [key]: value }
+      const parsed = Number(value)
+      if (!Number.isFinite(parsed) || parsed <= 0) return { ...current, [key]: value }
+      const ratio = activePage.width / activePage.height
+      return key === 'width' ? { ...current, width: value, height: String(Math.round(parsed / ratio)) } : { ...current, height: value, width: String(Math.round(parsed * ratio)) }
+    })
+  }
+  function setDraftUnit(nextUnit: Unit) {
+    setDimensionDraft((current) => {
+      if (!activePage) return { ...current, unit: nextUnit }
+      const dpi = Math.max(1, Number(current.dpi) || activePage.dpi)
+      return { ...current, unit: nextUnit, width: String(Math.round(convertDimension(Number(current.width), current.unit, nextUnit, dpi) * 100) / 100), height: String(Math.round(convertDimension(Number(current.height), current.unit, nextUnit, dpi) * 100) / 100) }
+    })
+  }
+  function applyDimensions() {
+    if (!activePage) return
+    const width = Number(dimensionDraft.width)
+    const height = Number(dimensionDraft.height)
+    const dpi = Number(dimensionDraft.dpi)
+    if (![width, height, dpi].every(Number.isFinite) || width < 1 || height < 1 || width > 16000 || height > 16000 || dpi < 1 || dpi > 2400) { setResizeError(t('invalidSize')); return }
+    const nextWidth = Math.round(width * 100) / 100
+    const nextHeight = Math.round(height * 100) / 100
+    if (dimensionDraft.effect === 'variant') {
+      const pageCopy = clone(activePage)
+      pageCopy.id = makeId('page')
+      pageCopy.name = `${activePage.name} — déclinaison`
+      pageCopy.width = nextWidth
+      pageCopy.height = nextHeight
+      pageCopy.unit = dimensionDraft.unit
+      pageCopy.dpi = dimensionDraft.unit === 'px' ? activePage.dpi : dpi
+      pageCopy.objects = resizedContent(activePage, nextWidth, nextHeight, dimensionDraft.unit, pageCopy.dpi, true).map((object, index) => ({ ...object, id: makeId('object'), name: `${object.name} · ${index + 1}` }))
+      const nextProposal: AgentProposal = { id: makeId('proposal'), request: t('newVariant'), summary: t('pageVariant'), baseRevision: documentRef.current.revision, pageId: activePage.id, patch: { kind: 'variant', page: pageCopy }, state: 'awaiting_approval' }
+      setProposal(nextProposal)
+      setRunState('ready')
+      setEvents([{ type: 'proposal', proposal: nextProposal }])
+      setDimensionOpen(false)
+      notify(t('activityReady'))
+      return
+    }
+    const oldPage = activePage
+    const nextObjects = resizedContent(oldPage, nextWidth, nextHeight, dimensionDraft.unit, dimensionDraft.unit === 'px' ? activePage.dpi : dpi, dimensionDraft.effect === 'scale')
+    updatePage((page) => {
+      page.width = nextWidth
+      page.height = nextHeight
+      page.unit = dimensionDraft.unit
+      page.dpi = dimensionDraft.unit === 'px' ? activePage.dpi : dpi
+      page.objects = nextObjects
+    }, t('dimensions'))
+    setDimensionOpen(false)
+    notify(t('savedLocally'))
+  }
+  function selectPreset(width: number, height: number) {
+    setDimensionDraft((current) => ({ ...current, width: String(width), height: String(height), unit: 'px', dpi: String(activePage?.dpi ?? 300) }))
+  }
+
+  function handleAgentSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const request = agentPrompt.trim()
+    if (!request || !activePage || agentBusy) return
+    setAgentBusy(true)
+    setProposal(null)
+    setMessagesInChat((previous) => [...previous, { id: makeId('message'), role: 'user', text: request }])
+    setRunState('thinking')
+    setEvents([{ type: 'thinking', text: t('activityThinking') }])
+    const baseRevision = documentRef.current.revision
+    const pageForRequest = clone(activePage)
+    const objectForRequest = selectedObject ? clone(selectedObject) : undefined
+    const thinkingTimer = window.setTimeout(() => {
+      setRunState('planning')
+      setEvents([{ type: 'thinking', text: t('activityThinking') }, { type: 'plan', steps: [t('activityPlanning')] }])
+    }, 420)
+    const resultTimer = window.setTimeout(() => {
+      try {
+        const patch = createAgentPatch(request, pageForRequest, objectForRequest)
+        const summary = patch.kind === 'variant' ? t('pageVariant') : patch.kind === 'add' ? (patch.object.kind === 'text' ? t('agentProposedText') : t('agentProposedShape')) : patch.changes.x !== undefined || patch.changes.y !== undefined ? t('agentProposedMove') : t('agentProposedUpdate')
+        const created: AgentProposal = { id: makeId('proposal'), request, summary, baseRevision, pageId: pageForRequest.id, patch, state: documentRef.current.revision === baseRevision ? 'awaiting_approval' : 'stale' }
+        setProposal(created)
+        setRunState('ready')
+        setEvents([{ type: 'thinking', text: t('activityThinking') }, { type: 'executing', step: t('activityPlanning') }, { type: 'proposal', proposal: created }])
+        setMessagesInChat((previous) => [...previous, { id: makeId('message'), role: 'agent', text: `${t('proposalTitle')} — ${summary}` }])
+        setAgentPrompt('')
+      } catch {
+        setRunState('failed')
+        setEvents([{ type: 'failed', reason: t('activityFailed') }])
+      } finally { setAgentBusy(false) }
+    }, 900)
+    timersRef.current.push(thinkingTimer, resultTimer)
+  }
+  function acceptProposal() {
+    if (!proposal || proposal.state !== 'awaiting_approval' || proposal.baseRevision !== documentRef.current.revision) {
+      setProposal((current) => current ? { ...current, state: 'stale' } : null)
+      notify(t('proposalStale'))
+      return
+    }
+    const patch = proposal.patch
+    if (patch.kind === 'variant') {
+      editDocument((draft) => { draft.pages.push(clone(patch.page)) }, t('newVariant'))
+      setActivePageId(patch.page.id)
+      setSelectedObjectId(undefined)
+    } else {
+      const target = patch.kind === 'update' ? getObject(documentRef.current, proposal.pageId, patch.objectId) : undefined
+      if (patch.kind === 'update' && target?.locked) { notify(t('proposalLocked')); return }
+      editDocument((draft) => {
+        const page = draft.pages.find((item) => item.id === proposal.pageId)
+        if (!page) return
+        if (patch.kind === 'add') page.objects.push(clone(patch.object))
+        else page.objects = page.objects.map((object) => object.id === patch.objectId && !object.locked ? { ...object, ...patch.changes } : object)
+      }, t('proposalAccepted'))
+      if (patch.kind === 'add') setSelectedObjectId(patch.object.id)
+      else setSelectedObjectId(patch.objectId)
+    }
+    setProposal({ ...proposal, state: 'accepted' })
+    setRunState('ready')
+    notify(t('proposalAccepted'))
+  }
+  function rejectProposal() {
+    if (proposal) setProposal({ ...proposal, state: 'rejected' })
+    setRunState('idle')
+    notify(t('proposalRejected'))
+  }
+  function adjustProposal() {
+    if (proposal) setAgentPrompt(proposal.request)
+    setProposal(null)
+    setRunState('idle')
+    window.document.getElementById('mc-agent-input')?.focus()
+  }
+  function proposedPage() {
+    if (!activePage || !proposal || proposal.state === 'rejected' || proposal.state === 'accepted' || proposal.state === 'stale' || proposal.patch.kind === 'variant') return null
+    const items = patchedObjects(activePage, proposal)
+    if (proposal.patch.kind === 'add') return { objects: items, addedId: proposal.patch.object.id, changedId: undefined as string | undefined }
+    return { objects: items, addedId: undefined as string | undefined, changedId: proposal.patch.objectId }
+  }
+
+  function handleImageFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file || !activePage) return
+    if (file.size > 1024 * 1024) { notify(t('imageTooLarge')); event.target.value = ''; return }
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') { notify(t('imageReadFailed')); return }
+      const object = newObject('image', Math.round(activePage.width * 0.2), Math.round(activePage.height * 0.2))
+      object.name = file.name
+      object.imageData = reader.result
+      updatePage((page) => page.objects.push(object), t('image'))
+      setSelectedObjectId(object.id)
+      notify(t('imageAdded'))
+    }
+    reader.onerror = () => notify(t('imageReadFailed'))
+    reader.readAsDataURL(file)
+    event.target.value = ''
+  }
+
+  function renameProject() {
+    const title = currentProjectTitle.trim() || t('projectUntitled')
+    editDocument((draft) => { draft.title = title }, t('rename'))
+    setCurrentProjectTitle(title)
+  }
+  function exportDocument() {
+    const blob = new Blob([JSON.stringify(documentRef.current, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const anchor = window.document.createElement('a')
+    anchor.href = url
+    anchor.download = `${documentRef.current.title.trim().replace(/[^\p{L}\p{N}-]+/gu, '-').toLowerCase() || 'miracraft-project'}.json`
+    anchor.click()
+    URL.revokeObjectURL(url)
+    setExportOpen(false)
+    notify(t('exportReady'))
+  }
+
+  keyboardActionsRef.current = { undo: undoDocument, redo: redoDocument, reorder: reorderPage }
+  const ghost = proposedPage()
+  const overlay = proposal?.state === 'awaiting_approval' && ghost && !showOriginal
+  const displayDpi = activePage?.unit === 'px' ? activePage.dpi : activePage?.dpi ?? 300
+  const displayWidth = activePage ? Math.max(1, displayDimensionInPx(activePage.width, activePage.unit, displayDpi)) : 1080
+  const displayHeight = activePage ? Math.max(1, displayDimensionInPx(activePage.height, activePage.unit, displayDpi)) : 1350
+  const artboardStyle = { width: `${Math.max(140, Math.round(displayWidth * zoom / 100))}px`, height: `${Math.max(140, Math.round(displayHeight * zoom / 100))}px` } as CSSProperties
+  const pageToDelete = document.pages.find((page) => page.id === deletePageId)
+  const statusText = saveState === 'saving' ? t('saving') : saveState === 'failed' ? t('saveFailed') : t('saved')
+  const pageName = activePage?.name ?? t('pageName')
+  const agentPositionNames: Position[] = ['left', 'center', 'right']
+  const selectedDimension = activePage ? t('formatDimensions', { width: activePage.width, height: activePage.height, unit: activePage.unit }) : ''
+  const visibleActivity = events.slice(-3)
+
+  const resolvedTheme = themeChoice === 'system' ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : themeChoice
+  return <section className="studio-workspace" data-theme={resolvedTheme} data-text={textSize} data-contrast={highContrast ? 'high' : 'normal'} data-motion={reduceMotion ? 'reduce' : 'normal'} data-agent-state={runState} data-agent-position={currentPosition} data-agent-choice={agentPosition} data-studio={studio} aria-label={`${t(studio)} · ${t('canvas')}`}>
+    <a className="mc-skip" href="#mc-canvas">{t('skip')}</a>
+    <header className="mc-editor-header">
+      <button type="button" className="mc-icon-button" aria-label={t('backProjects')} title={t('backProjects')} onClick={onBack}><Icon name="x-back" /></button>
+      <div className="mc-project-title-wrap">
+        <label className="mc-sr-only" htmlFor="mc-project-title">{t('projectName')}</label>
+        <input ref={titleInputRef} id="mc-project-title" className="mc-project-title" value={currentProjectTitle} onChange={(event) => setCurrentProjectTitle(event.target.value)} onBlur={renameProject} onKeyDown={(event) => { if (event.key === 'Enter') { renameProject(); event.currentTarget.blur() } }} />
+        <span className="mc-demo-badge">{t('demoProject')}</span>
+      </div>
+      <div className="mc-studio-switch" role="group" aria-label={t('switchStudio')}>
+        {(['brand', 'graphic'] as const).map((id) => <button key={id} type="button" aria-pressed={studio === id} onClick={() => onSwitchStudio(id)}>{t(id)}</button>)}
+      </div>
+      <button type="button" className="mc-dimensions-pill" aria-label={t('pageFormat')} title={t('pageFormat')} aria-expanded={dimensionOpen} onClick={() => dimensionOpen ? setDimensionOpen(false) : openDimensionEditor()}><Icon name="x-shp" /><span>{selectedDimension}</span><Icon name="chev" /></button>
+      <button type="button" className="mc-icon-button mc-mobile-pages-toggle" aria-label={t('pages')} title={t('pages')} aria-expanded={mobilePagesOpen} onClick={() => setMobilePagesOpen((open) => !open)}><Icon name="layers" /></button>
+      <div className="mc-header-actions">
+        <button type="button" className="mc-icon-button" aria-label={t('undo')} title={`${t('undo')} · Ctrl Z`} disabled={!history.length} onClick={undoDocument}><Icon name="x-undo" /></button>
+        <button type="button" className="mc-icon-button" aria-label={t('redo')} title={`${t('redo')} · Ctrl Shift Z`} disabled={!redoStack.length} onClick={redoDocument}><Icon name="x-redo" /></button>
+        <button type="button" className="mc-icon-button mc-history-trigger" aria-expanded={historyOpen} aria-label={t('objects')} title={t('objects')} onClick={() => setHistoryOpen((open) => !open)}><Icon name="layers" /></button>
+        <button type="button" className="mc-icon-button mc-settings-trigger" aria-expanded={settingsOpen} aria-label={t('settings')} title={t('settings')} onClick={() => setSettingsOpen((open) => !open)}><Icon name="x-settings" /></button>
+        <span className={`mc-save-state is-${saveState}`} role="status" aria-live="polite" aria-label={statusText} title={statusText}><i aria-hidden="true" />{statusText}</span>
+        <button type="button" className="mc-icon-button mc-properties-toggle" aria-label={t('properties')} title={t('properties')} aria-expanded={propertiesOpen} onClick={() => setPropertiesOpen((open) => !open)}><Icon name="sliders" /><span className="mc-properties-label">{t('properties')}</span></button>
+        <button type="button" className="mc-button mc-button--secondary mc-share-button" aria-label={t('share')} title={t('share')} onClick={() => setShareOpen(true)}><Icon name="x-share" /><span>{t('share')}</span></button>
+        <button type="button" className="mc-button mc-button--action mc-export-button" aria-label={t('export')} title={t('export')} onClick={() => setExportOpen(true)}><Icon name="x-dl" /><span className="mc-export-label">{t('export')}</span></button>
+      </div>
+      {historyOpen && <div className="mc-history-popover" role="dialog" aria-label={t('objects')}>
+        <div className="mc-popover-heading"><strong>{t('objects')}</strong><button className="mc-icon-button" aria-label={t('close')} onClick={() => setHistoryOpen(false)}><Icon name="x-back" /></button></div>
+        <button type="button" className="mc-menu-row" onClick={forkDocument}><Icon name="plus" />{t('duplicate')} · {t('projectLabel')}</button>
+        <div className="mc-history-list">{history.slice().reverse().slice(0, 8).map((entry, index) => <button type="button" key={`${entry.after.revision}-${index}`} className="mc-history-entry" onClick={() => restoreRevision(entry)}><span>{entry.label}</span><small>{t('documentRevision', { revision: entry.after.revision })}</small></button>)}</div>
+      </div>}
+      {settingsOpen && <div className="mc-settings-popover" role="dialog" aria-label={t('settings')}>
+        <div className="mc-popover-heading"><strong>{t('settings')}</strong><button className="mc-icon-button" aria-label={t('close')} onClick={() => setSettingsOpen(false)}><Icon name="x-back" /></button></div>
+        <fieldset className="mc-setting-group"><legend>{t('theme')}</legend>{(['system', 'dark', 'light'] as const).map((value) => <button key={value} type="button" role="radio" aria-checked={themeChoice === value} onClick={() => onThemeChange(value)}>{t(value)}</button>)}</fieldset>
+        <fieldset className="mc-setting-group"><legend>{t('language')}</legend>{(['fr', 'en'] as const).map((value) => <button key={value} type="button" role="radio" aria-checked={lang === value} onClick={() => setLang(value)}>{t(value === 'fr' ? 'french' : 'english')}</button>)}</fieldset>
+        <fieldset className="mc-setting-group"><legend>{t('textSize')}</legend>{(['md', 'lg', 'xl'] as const).map((value) => <button key={value} type="button" role="radio" aria-checked={textSize === value} onClick={() => onTextSizeChange(value)}>{t(value === 'md' ? 'normal' : value === 'lg' ? 'large' : 'extraLarge')}</button>)}</fieldset>
+        <button type="button" className="mc-switch-row" role="switch" aria-checked={highContrast} onClick={onHighContrastChange}>{t('highContrast')}<span /></button>
+        <button type="button" className="mc-switch-row" role="switch" aria-checked={reduceMotion} onClick={onReduceMotionChange}>{t('reduceMotion')}<span /></button>
+      </div>}
+      {dimensionOpen && <div className="mc-dimension-popover" role="dialog" aria-label={t('pageFormat')}>
+        <div className="mc-popover-heading"><strong>{t('pageFormat')}</strong><button className="mc-icon-button" aria-label={t('close')} onClick={() => setDimensionOpen(false)}><Icon name="x-back" /></button></div>
+        <div className="mc-preset-list"><span>{t('presets')}</span>{mappedPagePresets.map((preset) => <button type="button" key={preset.id} className="mc-preset" onClick={() => selectPreset(preset.width, preset.height)}><span>{preset.label}</span><small>{preset.width} × {preset.height} px</small></button>)}</div>
+        <div className="mc-dimension-grid">
+          <label className="mc-field"><span>{t('width')}</span><input type="number" min="1" max="16000" value={dimensionDraft.width} onChange={(event) => setDraftDimension('width', event.target.value)} /></label>
+          <label className="mc-field"><span>{t('height')}</span><input type="number" min="1" max="16000" value={dimensionDraft.height} onChange={(event) => setDraftDimension('height', event.target.value)} /></label>
+          <label className="mc-field"><span>{t('unit')}</span><select value={dimensionDraft.unit} onChange={(event) => setDraftUnit(event.target.value as Unit)}>{units.map((unit) => <option key={unit} value={unit}>{unitNames[lang][unit]} ({unit})</option>)}</select></label>
+          {dimensionDraft.unit !== 'px' && <label className="mc-field"><span>{t('dpi')}</span><input type="number" min="1" max="2400" value={dimensionDraft.dpi} onChange={(event) => setDimensionDraft((current) => ({ ...current, dpi: event.target.value }))} /></label>}
+        </div>
+        <label className="mc-check"><input type="checkbox" checked={dimensionDraft.lockRatio} onChange={(event) => setDimensionDraft((current) => ({ ...current, lockRatio: event.target.checked }))} />{t('ratioLock')}</label>
+        <fieldset className="mc-resize-effects"><legend>{t('resizeEffect')}</legend>
+          {(['scale', 'crop', 'variant'] as const).map((effect) => <label key={effect}><input type="radio" name="resize-effect" checked={dimensionDraft.effect === effect} onChange={() => setDimensionDraft((current) => ({ ...current, effect }))} /><span>{t(effect === 'scale' ? 'scaleContent' : effect === 'crop' ? 'cropContent' : 'newVariant')}</span></label>)}
+        </fieldset>
+        <p className="mc-field-hint">{t('resizeReview')}</p>
+        {resizeError && <p className="mc-inline-error" role="alert">{resizeError}</p>}
+        <button type="button" className="mc-button mc-button--action mc-full-button" onClick={applyDimensions}>{t('applySize')}</button>
+      </div>}
+    </header>
+
+    <div className="mc-editor-grid">
+      <aside className="mc-pages-panel" aria-label={t('pages')}>
+        <div className="mc-rail-heading"><h2>{t('pages')}</h2><span>{t('pageCount', { count: document.pages.length })}</span></div>
+        <ol className="mc-page-list" aria-label={t('pages')}>
+          {document.pages.map((page, index) => <li key={page.id} className={`mc-page-item${page.id === activePageId ? ' is-active' : ''}`} draggable onDragStart={() => setDraggedPage(page.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => movePageByDrop(page.id)} onDragEnd={() => setDraggedPage(null)} onKeyDown={(event) => { if (event.altKey && event.key === 'ArrowUp') { reorderPage(page.id, -1); event.preventDefault() } if (event.altKey && event.key === 'ArrowDown') { reorderPage(page.id, 1); event.preventDefault() } }}>
+            {renamePageId === page.id ? <input ref={renamePageInputRef} className="mc-page-name-input" aria-label={t('pageName')} value={renamePageDraft} onChange={(event) => setRenamePageDraft(event.target.value)} onBlur={() => renamePage(page.id, renamePageDraft)} onKeyDown={(event) => { if (event.key === 'Enter') renamePage(page.id, renamePageDraft); if (event.key === 'Escape') setRenamePageId(null) }} /> : <button type="button" className="mc-page-select" aria-current={page.id === activePageId ? 'page' : undefined} aria-label={t('selectPage', { name: page.name })} onClick={() => { setActivePageId(page.id); setSelectedObjectId(undefined); setPageMenu(null) }} onDoubleClick={() => { setRenamePageId(page.id); setRenamePageDraft(page.name) }}>
+              <PageThumbnail page={page} selected={page.id === activePageId} /><span className="mc-page-number">{t('pageNumber', { number: index + 1 })}</span><span className="mc-page-name">{page.name}</span><span className="mc-page-mode">{t(page.mode)}</span>
+            </button>}
+            <button type="button" className="mc-icon-button mc-page-menu-trigger" aria-label={`${t('settings')}: ${page.name}`} title={`${t('settings')}: ${page.name}`} aria-expanded={pageMenu?.id === page.id} onClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); setPageMenu(pageMenu?.id === page.id ? null : { id: page.id, x: rect.right, y: rect.bottom }) }}><Icon name="x-more" /></button>
+          </li>)}
+        </ol>
+        <button type="button" className="mc-add-page" onClick={() => addPage()}><Icon name="plus" /><span>{t('addPage')}</span></button>
+        {pageMenu && <div className="mc-page-menu" role="menu" style={{ left: `${Math.min(pageMenu.x, window.innerWidth - 220)}px`, top: `${Math.min(pageMenu.y, window.innerHeight - 240)}px` }}>
+          <button type="button" role="menuitem" onClick={() => { const page = document.pages.find((item) => item.id === pageMenu.id); if (page) { setRenamePageId(page.id); setRenamePageDraft(page.name) } setPageMenu(null) }}>{t('rename')}</button>
+          <button type="button" role="menuitem" onClick={() => duplicatePage(pageMenu.id)}>{t('duplicate')}</button>
+          <button type="button" role="menuitem" onClick={() => reorderPage(pageMenu.id, -1)}>{t('moveUp')}</button>
+          <button type="button" role="menuitem" onClick={() => reorderPage(pageMenu.id, 1)}>{t('moveDown')}</button>
+          <button type="button" role="menuitem" onClick={() => { setDeletePageId(pageMenu.id); setPageMenu(null) }}>{t('delete')}</button>
+        </div>}
+        <p className="mc-panel-footnote">{t('pageListKeyboard')}</p>
+      </aside>
+
+      <div className="mc-tool-rail" role="toolbar" aria-label={t('tools')}>
+        {(['select', 'text', 'shape', 'image', 'path'] as const).map((tool) => <button key={tool} type="button" className="mc-tool-button" aria-pressed={activeTool === tool} aria-label={translatedTool(tool)} title={translatedTool(tool)} onClick={() => tool === 'image' ? fileInputRef.current?.click() : setActiveTool(tool)}>
+          <Icon name={tool === 'select' ? 'x-cur' : tool === 'text' ? 'x-typ' : tool === 'shape' ? 'x-shp' : tool === 'image' ? 'graphic' : 'x-pen'} /><span>{translatedTool(tool)}</span>
+        </button>)}
+        <input ref={fileInputRef} type="file" accept="image/*" className="mc-sr-only" aria-label={t('image')} onChange={handleImageFile} />
+      </div>
+
+      <main className="mc-canvas-column" id="mc-canvas">
+        <div className="mc-canvas-topline"><div><span className="mc-canvas-label">{t('artboard')}</span><span className="mc-canvas-subtitle">{pageName} · {selectedDimension}</span></div><span className="mc-revision-label">{t('documentRevision', { revision: document.revision })}</span></div>
+        {overlay && <div className="mc-preview-banner" role="status"><span>{t('preview')}</span><span>{ghost?.objects.find((object) => object.id === (proposal?.patch.kind === 'add' ? proposal.patch.object.id : proposal?.patch.kind === 'update' ? proposal.patch.objectId : ''))?.name ?? proposal?.summary}</span><button type="button" className="mc-button mc-button--secondary" onClick={rejectProposal}>{t('proposalReject')}</button><button type="button" className="mc-button mc-button--action" onClick={acceptProposal}>{t('proposalAccept')}</button><small>{t('original')}</small></div>}
+        <div className="mc-canvas-viewport" ref={canvasRef} aria-label={t('canvas')}>
+          {activePage ? <div className="mc-artboard-wrap" style={artboardStyle}>
+            <div className="mc-artboard-title">{pageName} <span>{selectedDimension}</span></div>
+            <svg ref={svgRef} className="mc-artboard-svg" viewBox={`0 0 ${activePage.width} ${activePage.height}`} role="img" aria-label={`${t('canvas')} — ${pageName}`} onClick={handleCanvasClick} onPointerMove={handleCanvasPointerMove} onPointerUp={handleCanvasPointerUp} onPointerCancel={handleCanvasPointerUp}>
+              <rect x="0" y="0" width={activePage.width} height={activePage.height} fill={activePage.background} />
+              {activePage.objects.filter((object) => object.visible).map((object) => <CanvasObjectView key={object.id} object={dragPreview?.id === object.id ? { ...object, x: dragPreview.x, y: dragPreview.y } : object} selected={selectedObjectId === object.id} dimmed={Boolean(overlay && ghost?.changedId === object.id)} onPointerDown={handleObjectPointerDown} />)}
+              {overlay && ghost?.objects.filter((object) => object.id === ghost.addedId || object.id === ghost.changedId).map((object) => <CanvasObjectView key={`ghost-${object.id}`} object={object} selected={false} ghost />)}
+            </svg>
+            {showOriginal && overlay && <span className="mc-original-hint">{t('original')}</span>}
+          </div> : <div className="mc-empty-canvas"><h2>{t('emptyPage')}</h2><p>{t('emptyPageAction')}</p></div>}
+        </div>
+        <div className="mc-canvas-controls">
+          <button type="button" className="mc-icon-button" aria-label={t('zoomOut')} onClick={() => setZoom((value) => Math.max(10, value - 10))}>−</button><output>{zoom}%</output><button type="button" className="mc-icon-button" aria-label={t('zoomIn')} onClick={() => setZoom((value) => Math.min(200, value + 10))}>+</button><button type="button" className="mc-button mc-button--quiet" onClick={() => { const viewport = canvasRef.current; if (!viewport || !activePage) return; const fit = Math.min((viewport.clientWidth - 80) / displayWidth, (viewport.clientHeight - 80) / displayHeight) * 100; setZoom(Math.max(10, Math.min(200, Math.floor(fit)))) }}>{t('fit')}</button>
+        </div>
+        <p className="mc-tool-hint">{t('toolHelp')}</p>
+      </main>
+
+      <aside className={`mc-properties-panel${propertiesOpen ? ' is-open' : ''}`} aria-label={t('properties')}>
+        <div className="mc-panel-tabs" role="tablist" aria-label={t('properties')}>
+          <button type="button" role="tab" aria-selected={panelTab === 'properties'} onClick={() => setPanelTab('properties')}>{t('properties')}</button>
+          <button type="button" role="tab" aria-selected={panelTab === 'objects'} onClick={() => setPanelTab('objects')}>{t('objects')}</button>
+          <button type="button" className="mc-icon-button mc-close-properties" aria-label={t('close')} onClick={() => setPropertiesOpen(false)}><Icon name="x-back" /></button>
+        </div>
+        {panelTab === 'objects' ? <div className="mc-object-tree" role="tree" aria-label={t('pageObjects')}>
+          {[...(activePage?.objects ?? [])].reverse().map((object) => <div key={object.id} role="treeitem" aria-selected={selectedObjectId === object.id} className={`mc-object-row${selectedObjectId === object.id ? ' is-selected' : ''}`}>
+            <button type="button" className="mc-object-select" onClick={() => setSelectedObjectId(object.id)}><Icon name={object.kind === 'text' ? 'x-typ' : object.kind === 'image' ? 'graphic' : object.kind === 'ellipse' ? 'x-dot' : 'x-shp'} /><span>{object.name}</span></button>
+            <button type="button" className="mc-object-action" aria-label={object.visible ? t('hide') : t('show')} onClick={() => updateObject(object.id, { visible: !object.visible }, t(object.visible ? 'hide' : 'show'))}>{object.visible ? '◉' : '○'}</button>
+            <button type="button" className="mc-object-action" aria-label={object.locked ? t('unlock') : t('lock')} aria-pressed={object.locked} onClick={() => updatePage((page) => { page.objects = page.objects.map((item) => item.id === object.id ? { ...item, locked: !item.locked } : item) }, t(object.locked ? 'unlock' : 'lock'))}>{object.locked ? '▣' : '□'}</button>
+          </div>)}
+          {!activePage?.objects.length && <p className="mc-panel-footnote">{t('emptyPage')}</p>}
+        </div> : <div className="mc-property-content">
+          {studio === 'brand' && <section className="mc-brand-kit"><div className="mc-brand-kit-heading"><h2>{t('brandKit')}</h2><span>{t('draftRelease')}</span></div><p>{t('brandSourceVersion')}</p><div className="mc-brand-palette" aria-label={t('brandPalette')}>{document.brand.palette.slice(0, 9).map((color) => <span key={color.name} title={`${color.name}: ${color.value}`} style={{ backgroundColor: color.value }} />)}</div><details><summary>{t('brandBrief')}</summary><p>{document.brand.brief}</p></details><details><summary>{t('brandTypography')}</summary>{document.brand.typography.map((item) => <p key={item.name}>{item.name} · {item.role}</p>)}</details></section>}
+          {selectedObject ? <>
+            <div className="mc-selected-heading"><span>{t('selectedObject')}</span><input aria-label={t('renameObject')} value={selectedObject.name} onChange={(event) => updateSelected({ name: event.target.value }, t('renameObject'))} /></div>
+            <section className="mc-property-section"><h3>{t('position')}</h3><div className="mc-property-grid"><NumberControl label={t('x')} value={Math.round(selectedObject.x)} unit={activePage?.unit} onCommit={(value) => updateSelected({ x: value }, t('position'))} /><NumberControl label={t('y')} value={Math.round(selectedObject.y)} unit={activePage?.unit} onCommit={(value) => updateSelected({ y: value }, t('position'))} /></div></section>
+            <section className="mc-property-section"><h3>{t('size')}</h3><div className="mc-property-grid"><NumberControl label={t('width')} value={Math.round(selectedObject.width)} unit={activePage?.unit} min={1} onCommit={(value) => updateSelected({ width: value }, t('size'))} /><NumberControl label={t('height')} value={Math.round(selectedObject.height)} unit={activePage?.unit} min={1} onCommit={(value) => updateSelected({ height: value }, t('size'))} /></div></section>
+            <section className="mc-property-section"><h3>{t('appearance')}</h3><label className="mc-field mc-color-field"><span>{t('fill')}</span><input type="color" value={/^#[0-9A-Fa-f]{6}$/.test(selectedObject.fill) ? selectedObject.fill : '#000000'} onChange={(event) => updateSelected({ fill: event.target.value }, t('fill'))} /></label><label className="mc-field mc-color-field"><span>{t('stroke')}</span><input type="color" value={/^#[0-9A-Fa-f]{6}$/.test(selectedObject.stroke) ? selectedObject.stroke : '#000000'} onChange={(event) => updateSelected({ stroke: event.target.value }, t('stroke'))} /></label></section>
+            {selectedObject.kind === 'text' && <section className="mc-property-section"><h3>{t('textProperties')}</h3><label className="mc-field"><span>{t('textProperties')}</span><textarea value={selectedObject.text ?? ''} rows={3} onChange={(event) => updateSelected({ text: event.target.value }, t('textProperties'))} /></label><NumberControl label={t('fontSize')} value={selectedObject.fontSize ?? 28} unit={activePage?.unit} min={1} onCommit={(value) => updateSelected({ fontSize: value }, t('fontSize'))} /></section>}
+            <section className="mc-comments-placeholder"><span>{t('commentsDemo')}</span></section>
+          </> : <div className="mc-no-selection"><h2>{t('properties')}</h2><p>{t('emptyPageAction')}</p></div>}
+        </div>}
+      </aside>
+
+      <section className="mc-agent-panel" aria-label={t('agentTitle')}>
+        <div className="mc-agent-header"><div><h2>{t('agentTitle')}</h2><span>{t('demoAgent')}</span></div><button type="button" className="mc-agent-position-toggle" aria-label={t('agentPosition')} title={t('agentPosition')} aria-expanded={Boolean(menuPosition)} onClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); setMenuPosition(menuPosition ? null : { x: rect.left, y: rect.bottom }) }}><Icon name="x-position" /><span>{t('agentPosition')}</span></button></div>
+        {menuPosition && <div className="mc-agent-position-menu" role="radiogroup" aria-label={t('agentPosition')} style={{ left: `${Math.min(menuPosition.x, window.innerWidth - 180)}px`, top: `${Math.min(menuPosition.y, window.innerHeight - 180)}px` }}>{agentPositionNames.map((position) => <button key={position} type="button" role="radio" aria-checked={agentPosition === position} disabled={viewportWidth < 900} onClick={() => { setAgentPosition(position); setMenuPosition(null) }}>{t(position)}</button>)}</div>}
+        {currentPosition === 'center' ? <div className="mc-agent-center-content">
+          <div className="mc-activity-feed" aria-live="polite" aria-relevant="additions text">
+            {(visibleActivity.length ? visibleActivity : [{ type: 'thinking' as const, text: t('activityIdle') }]).map((event, index) => <div key={`${event.type}-${index}`} className={`mc-activity-line is-${event.type}`}>{event.type === 'thinking' ? <Icon name="auto" /> : event.type === 'plan' ? <Icon name="layers" /> : event.type === 'executing' ? <Icon name="spinner" /> : event.type === 'failed' ? <Icon name="help" /> : <Icon name="x-dl" />}<span>{event.type === 'thinking' ? event.text : event.type === 'plan' ? event.steps[0] : event.type === 'executing' ? event.step : event.type === 'failed' ? event.reason : t('activityReady')}</span></div>)}
+          </div>
+          {proposal?.state === 'awaiting_approval' || proposal?.state === 'stale' ? <ProposalCard proposal={proposal} status={proposal.state === 'stale' ? t('proposalStale') : t('proposalWaiting')} stale={proposal.state === 'stale'} onAccept={acceptProposal} onAdjust={adjustProposal} onReject={rejectProposal} t={t} /> : proposal?.state === 'accepted' || proposal?.state === 'rejected' ? <p className="mc-run-result" role="status">{proposal.state === 'accepted' ? t('proposalAccepted') : t('proposalRejected')}</p> : null}
+          <AgentComposer prompt={agentPrompt} setPrompt={setAgentPrompt} onSubmit={handleAgentSubmit} busy={agentBusy} t={t} />
+        </div> : <div className="mc-agent-side-content">
+          <div className="mc-chat-messages" aria-live="polite">{messagesInChat.length === 0 ? <p className="mc-chat-empty">{t('activityIdle')}</p> : messagesInChat.map((message) => <article key={message.id} className={`mc-chat-message is-${message.role}`}><p>{message.text}</p></article>)}</div>
+          {proposal?.state === 'awaiting_approval' || proposal?.state === 'stale' ? <ProposalCard proposal={proposal} status={proposal.state === 'stale' ? t('proposalStale') : t('proposalWaiting')} stale={proposal.state === 'stale'} onAccept={acceptProposal} onAdjust={adjustProposal} onReject={rejectProposal} t={t} /> : proposal?.state === 'accepted' || proposal?.state === 'rejected' ? <p className="mc-run-result" role="status">{proposal.state === 'accepted' ? t('proposalAccepted') : t('proposalRejected')}</p> : null}
+          <AgentComposer prompt={agentPrompt} setPrompt={setAgentPrompt} onSubmit={handleAgentSubmit} busy={agentBusy} t={t} />
+        </div>}
+      </section>
+
+      {deletePageId && <div className="mc-modal-scrim" role="presentation"><section className="mc-dialog" role="alertdialog" aria-modal="true" aria-labelledby="mc-delete-title" aria-describedby="mc-delete-copy"><h2 id="mc-delete-title">{t('pageDeleteConfirm')}</h2><p id="mc-delete-copy">{t('deletePageBody')}</p><div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setDeletePageId(null)}>{t('cancel')}</button><button type="button" className="mc-button mc-button--action" onClick={confirmDeletePage}>{t('confirmDelete')}</button></div>{pageToDelete && <small>{pageToDelete.name}</small>}</section></div>}
+      {shareOpen && <div className="mc-modal-scrim" role="presentation"><section className="mc-dialog" role="dialog" aria-modal="true" aria-labelledby="mc-share-title"><h2 id="mc-share-title">{t('shareTitle')}</h2><p>{t('shareBody')}</p><button type="button" className="mc-button mc-button--secondary" onClick={() => setShareOpen(false)}>{t('close')}</button></section></div>}
+      {exportOpen && <div className="mc-modal-scrim" role="presentation"><section className="mc-dialog" role="dialog" aria-modal="true" aria-labelledby="mc-export-title"><h2 id="mc-export-title">{t('export')} · JSON</h2><p>{t('mockNotice')}</p><div className="mc-dialog-actions"><button type="button" className="mc-button mc-button--secondary" onClick={() => setExportOpen(false)}>{t('cancel')}</button><button type="button" className="mc-button mc-button--action" onClick={exportDocument}>{t('export')}</button></div></section></div>}
+      {saveState === 'failed' && <button type="button" className="mc-save-retry" onClick={() => { setSaveState('saving'); try { saveWorkspaceDocument(documentRef.current); setSaveState('saved'); setLastSaveError('') } catch { setSaveState('failed') } }}>{t('saveRetryAction')}</button>}
+      {lastSaveError && <span className="mc-sr-only" role="alert">{lastSaveError}</span>}
+      {toast && <div className="mc-toast" role="status" aria-live="polite">{toast}</div>}
+      <div className={`mc-mobile-pages${mobilePagesOpen ? ' is-open' : ''}`} aria-label={t('pages')}>
+        {document.pages.map((page, index) => <button type="button" key={page.id} aria-current={page.id === activePageId ? 'page' : undefined} onClick={() => { setActivePageId(page.id); setSelectedObjectId(undefined) }}><PageThumbnail page={page} selected={page.id === activePageId} /><span>{index + 1}</span></button>)}<button type="button" className="mc-mobile-add" aria-label={t('addPage')} onClick={() => addPage()}><Icon name="plus" /></button>
+      </div>
+      <div className="mc-mobile-toolbar" role="toolbar" aria-label={t('tools')}>{(['select', 'text', 'shape', 'image', 'path'] as const).map((tool) => <button key={tool} type="button" aria-pressed={activeTool === tool} aria-label={translatedTool(tool)} onClick={() => tool === 'image' ? fileInputRef.current?.click() : setActiveTool(tool)}><Icon name={tool === 'select' ? 'x-cur' : tool === 'text' ? 'x-typ' : tool === 'shape' ? 'x-shp' : tool === 'image' ? 'graphic' : 'x-pen'} /></button>)}</div>
+    </div>
+  </section>
+}
+
+function AgentComposer({ prompt, setPrompt, onSubmit, busy, t }: {
+  prompt: string
+  setPrompt: (value: string) => void
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
+  busy: boolean
+  t: (key: string, vars?: Record<string, string | number>) => string
+}) {
+  return <form className={`mc-agent-composer mc-ring${busy ? ' is-active' : ''}`} onSubmit={onSubmit}>
+    <label className="mc-sr-only" htmlFor="mc-agent-input">{t('agentPlaceholder')}</label>
+    <textarea id="mc-agent-input" rows={1} value={prompt} placeholder={t('agentPlaceholder')} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} />
+    <div className="mc-composer-footer"><span>{t('mockNotice')}</span><button type="submit" className="mc-button mc-button--action mc-send-button" aria-label={t('send')} title={t('send')} disabled={!prompt.trim() || busy} aria-busy={busy}><Icon className={`i${busy ? ' is-busy' : ' mc-send-icon'}`} name={busy ? 'spinner' : 'send'} /><span className="mc-sr-only">{t('send')}</span></button></div>
+  </form>
+}

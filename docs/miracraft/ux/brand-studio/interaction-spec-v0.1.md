@@ -1,6 +1,6 @@
 # Brand Studio — spécification UX exploratoire v0.1
 
-**Statut :** proposition de parcours à prototyper ; non validée par des tests utilisateurs.
+**Statut :** prototype React exploratoire avec entrée conversationnelle implémentée ; agent non connecté dans l’environnement courant ; non validé par des tests utilisateurs.
 
 **Utilisateur choisi pour la discovery :** propriétaire d’une petite activité.
 
@@ -16,6 +16,19 @@
 - **Question ouverte :** information qui ne doit pas être supposée ni encodée en comportement définitif.
 
 Ce document décrit une base pour prototyper et apprendre. Il ne constitue ni persona issu d’une étude, ni validation terrain, ni décision technique.
+
+## Prototype exploratoire implémenté
+
+- Entrée : choisir **Brand** dans le Hub des Studios (`#/studio/brand`).
+- Composant : `src/brand-studio/BrandStudioPrototype.tsx` ; styles : `src/brand-studio/brand-studio-prototype.css`.
+- Entrée principale : conversation de découverte libre, avec un panneau expliquant les thèmes que l’agent peut explorer sans les imposer comme champs obligatoires. L’ancien parcours par étapes est conservé comme comparaison de prototype, pas comme parcours cible.
+- Le workspace expose un thème local OLED noir / clair, l’alignement gauche-centre-droite du champ de saisie et un onglet **Charte graphique · canvas**. Le canvas démarre à 1080 × 1350 px (valeur exploratoire), permet les orientations verticale/horizontale et des dimensions personnalisées de 1 à 1 000 000 px ; l’alignement du contenu est réglable séparément. Préférences d’affichage et dimensions sont enregistrées localement, sans conserver le contenu du chat.
+- Ce canvas est à ce stade une structure d’aperçu vide : le brief conversationnel n’est pas encore relié à un modèle graphique ni à des éléments de charte générés. Il n’affirme pas qu’une identité a été créée.
+- Le composant utilise l’agent CopilotKit `brand` quand le runtime est disponible. L’environnement courant répond 503 aux routes CopilotKit tant que l’authentification serveur, l’identité isolée des conversations et les quotas par utilisateur ne sont pas configurés ; l’interface signale l’indisponibilité et ne simule pas de réponse IA.
+- Consigne système candidate de l’agent dans `server/aurora-agent.mjs` : échange adaptatif, une question concise à la fois, respect des inconnues, distinction faits/hypothèses/suggestions, reformulation à confirmer avant toute piste. Il ne crée ni logo ni fichier final.
+- L’ancien parcours de comparaison couvre contexte, vérification, échantillons fictifs, éléments d’identité modifiables, cas d’usage et revue locale. Il conserve un brouillon dans le `localStorage` sous `miracraft-brand-prototype-v0.1` ; aucune donnée n’est envoyée par ce parcours.
+- La conversation ne doit pas être activée côté serveur avant authentification, identité isolée et quotas ; ne pas transmettre de briefs de marque à un service externe dans la configuration actuelle.
+- Le protocole préparatoire pour une première boucle exploratoire est dans [`prototype-test-plan-v0.1.md`](./prototype-test-plan-v0.1.md) ; aucune séance n’a encore été menée.
 
 ## 2. Résultat de la première tranche
 
