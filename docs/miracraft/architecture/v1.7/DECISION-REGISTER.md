@@ -81,3 +81,16 @@ ADR-020 à ADR-022 sont conservés pour historique et supersédés par ADR-028. 
 La décision Supabase comprend aussi les frontières d'authentification suivantes : `@supabase/server` avec `auth: 'user'` pour les fonctions exécutées au nom d'un membre ; `auth: 'secret'` uniquement pour les fonctions machine privilégiées ; project keys dans `apikey`, JWT utilisateur distinct ; aucun `verify_jwt = false` sans validation explicite du handler. Les workers média restent hors Edge Functions.
 
 Les détails et preuves attendues sont dans `specs/56-supabase-backend-integration.md`, `playbooks/supabase-first-backend-setup.md` et `TECHNICAL-POC-PLAN-v1.7.md`.
+
+## Révision v1.7 — ADR-031 : socle FigCraft et moteurs spécialisés (2026-12-04)
+
+| ADR | Sujet | Statut | Décision |
+|---|---|---|---|
+| ADR-031 | FigCraft socle, PhotoCraft raster, VectorCraft vecteur | Accepté | Composition sur le document natif FigCraft ; raster et vecteur conservent leurs documents natifs ; interface unique MIRACraft ; frontière `MiraEngineGateway` JSON versionnée ; conteneur `.miracraft` ; D-PATER déterministe |
+
+- ADR-023 et ADR-029 sont **remplacés pour Graphic** : le renderer est celui de FigCraft, plus la sélection CanvasKit/Paper/Fabric. Un POC de performance et de fidélité reste obligatoire.
+- ADR-011 est **amendé** : un document natif par moteur, un conteneur MIRACraft qui possède les identifiants et les migrations de projet.
+- ADR-019, ADR-028 et ADR-030 restent valides.
+- Les spécifications 02, 06, 30, 45, 52, 56 et 57 doivent être alignées à leur prochaine révision.
+- Preuve disponible : `docs/miracraft/integration/poc/FIGCRAFT-HEADLESS-POC.md` — `figcraft-engine` compile sans egui, scénario complet création/sauvegarde/réouverture/exports en 602 ms, décision **GO WITH RESERVES**.
+- Risques bloquants restants : bindings headless PhotoCraft et VectorCraft, export inter-moteurs, undo atomique multi-moteurs, poids des trois modules WASM.

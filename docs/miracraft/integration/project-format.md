@@ -1,0 +1,188 @@
+# Format de projet .miracraft
+
+**Version de schéma :** 1
+**Statut :** Retenu par ADR-031 ; implémentation non commencée
+**Propriétaire :** MIRACraft
+**Portée :** conteneur de projet, manifeste, liens entre documents natifs. Les schémas internes `.figcraft`, `.pcraft` et `.vectorcraft` restent la propriété de leurs moteurs.
+
+## 1. Objectif et non-objectifs
+
+Le conteneur conserve un projet MIRACraft complet et portable : composition FigCraft, documents raster PhotoCraft, documents vectoriels VectorCraft, assets et aperçus.
+
+Il ne fusionne pas les trois modèles documentaires. Il ne remplace pas les formats natifs et ne permet pas à MIRACraft de modifier un document sans passer par le moteur propriétaire.
+
+## 2. Arborescence
+
+```
+projet.miracraft                 (archive ZIP)
+├── manifest.json
+├── composition/
+│   └── main.figcraft            document natif FigCraft
+├── raster/
+│   └── image-001.pcraft         document natif PhotoCraft
+├── vector/
+│   └── illustration-001.vectorcraft
+├── assets/
+│   ├── images/
+│   ├── fonts/
+│   └── resources/
+└── previews/
+    ├── composition-001.png
+    └── raster-001.png
+```
+
+| Règle | Valeur |
+|---|---|
+| Encodage | ZIP, entrées en `store` pour les documents déjà compressés, `deflate` pour `manifest.json` |
+| Écriture | fichier temporaire dans le même répertoire puis renommage atomique |
+| Chemins | relatifs, séparateur `/`, sans `..`, sans chemin absolu, confinés à la racine |
+| Noms | ASCII, minuscules, `[a-z0-9._-]` ; les identifiants stables sont dans le manifeste, pas dans le nom |
+| Taille | limite par document et par projet annoncée par le gateway ; refus avant chargement complet |
+
+## 3. Manifeste
+
+```json
+{
+  "schemaVersion": 1,
+  "projectId": "prj_01J8Z4K2",
+  "title": "Affiche concert",
+  "createdAt": "2026-12-04T17:00:00Z",
+  "updatedAt": "2026-12-04T17:10:00Z",
+  "canvas": { "width": 210, "height": 297, "unit": "mm", "colorProfile": "srgb" },
+  "engines": [
+    {
+      "id": "figcraft",
+      "version": "0.19.0",
+      "commit": "113ad665e38b",
+      "craftLibsRev": "d45308b704a4c60e3538c38294b911ba6fa514f0"
+    },
+    {
+      "id": "photocraft",
+      "version": "0.23.1",
+      "commit": "e87789cb8d77",
+      "craftLibsRev": "26ea14b755616bd184fa65709db5017f8d9c4e75"
+    },
+    {
+      "id": "vectorcraft",
+      "version": "0.25.1",
+      "commit": "f22d0f0c41d4",
+      "craftLibsRev": "77ade517ecb2a6ad86feb2f9983a098ad5738fc6"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_comp",
+      "engine": "figcraft",
+      "role": "composition",
+      "path": "composition/main.figcraft",
+      "schemaVersion": "1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 123456
+    }
+  ],
+  "links": [
+    {
+      "id": "lnk_01J8Z4K2",
+      "documentId": "doc_raster_01",
+      "compositionNodeId": "node_42",
+      "previewAssetId": "asset_prev_01",
+      "label": "Photo de scène"
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_prev_01",
+      "path": "previews/raster-001.png",
+      "mimeType": "image/png",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 54321,
+      "provenance": {
+        "origin": "derived",
+        "attribution": "Aperçu du document doc_raster_01",
+        "license": "interne"
+      }
+    }
+  ],
+  "previews": []
+}
+```
+
+### 3.1 Champs obligatoires
+
+| Champ | Type | Règle |
+|---|---|---|
+| `schemaVersion` | entier | `1` pour cette version ; une majeure inconnue interdit l'ouverture en écriture |
+| `projectId` | chaîne | `prj_` + identifiant stable, unique |
+| `title` | chaîne | 1 à 160 caractères |
+| `canvas` | objet | dimensions > 0, unité `px` ou `mm`, profil couleur déclaré |
+| `engines` | tableau | une entrée par moteur utilisé, version, commit et révision craft-libs |
+| `documents` | tableau | exactement une composition ; identifiants et chemins uniques |
+| `links` | tableau | chaque lien référence un document existant et un nœud de composition |
+| `assets` | tableau | chemins, empreintes et provenance |
+| `previews` | tableau | aperçus de composition, distincts des aperçus de documents liés |
+
+## 4. Modèle de liaison
+
+Un objet raster ou vectoriel n'est pas copié dans le document FigCraft. La composition porte un nœud d'aperçu (image) qui référence un document par `linkId`.
+
+**Décision de source de vérité :** la géométrie (position, taille, rotation, opacité, ordre d'empilement) est portée par le nœud FigCraft, pas dupliquée dans le manifeste. Le manifeste enregistre la liaison, l'aperçu courant et les empreintes. Cette règle évite deux sources de vérité concurrentes pour la mise en page.
+
+| Situation | Comportement |
+|---|---|
+| Document lié modifié | Le moteur produit un nouvel aperçu ; MIRACraft remplace l'asset d'aperçu et conserve la géométrie du nœud. |
+| Nœud déplacé dans FigCraft | Seul FigCraft change ; le document lié n'est pas modifié. |
+| Document lié supprimé | La liaison devient orpheline ; le projet est refusé à l'ouverture jusqu'à réparation ou suppression du nœud. |
+| Aperçu absent ou obsolète | MIRACraft régénère l'aperçu avant affichage ; il ne bloque pas l'ouverture. |
+| Export | Chaque document lié est rendu à la résolution cible, puis la composition est exportée. |
+
+Un lien vectoriel utilise un aperçu raster en version 1. La conservation du vecteur dans le PDF final est une option ultérieure, à prouver ; elle n'est pas promise par ce schéma.
+
+## 5. Intégrité et concurrence
+
+- Chaque entrée binaire a un `sha256` et une taille. Un écart bloque l'ouverture ; aucun document n'est chargé silencieusement dans un état différent.
+- `manifest.json` est validé avant toute ouverture de moteur.
+- Une écriture concurrente utilise `updatedAt` et un verrou de projet. Le dernier écrivain ne gagne pas implicitement : un conflit est signalé.
+- Les chemins ne sont jamais résolus hors de la racine du conteneur, y compris après normalisation Unicode.
+
+## 6. Versionnement et migration
+
+| Cas | Règle |
+|---|---|
+| Mineure additive | Les champs inconnus sont préservés à la réécriture. |
+| Majeure inconnue | Ouverture en lecture seule au mieux ; écriture refusée. |
+| Migration de schéma de moteur | Le moteur migre son document ; MIRACraft conserve l'original, écrit une copie migrée et enregistre la version. |
+| Mise à jour d'un moteur | Le commit et la révision craft-libs sont mis à jour uniquement après validation de compatibilité. |
+| Rollback | Le conteneur précédent reste lisible tant que sa majeure est supportée. |
+
+## 7. Orchestration des exports
+
+1. MIRACraft résout le profil d'export (format, dimensions, DPI, profil couleur, fond perdu).
+2. Chaque document lié est rendu par son moteur à la résolution requise.
+3. Les aperçus du document de composition sont remplacés par les rendus haute résolution.
+4. FigCraft exporte la composition dans le format demandé.
+5. MIRACraft joint un rapport de pertes : vectoriel aplati, texte vectorisé, effets ignorés, profil converti.
+
+Un export ne modifie jamais les documents sources ; il travaille sur une copie de session.
+
+## 8. Critères d'acceptation
+
+| ID | Critère |
+|---|---|
+| PF-001 | Un conteneur valide s'ouvre, se sauvegarde et se rouvre avec des empreintes identiques. |
+| PF-002 | Un manifeste sans composition ou avec deux compositions est refusé. |
+| PF-003 | Un chemin absolu ou contenant `..` est refusé avant toute lecture. |
+| PF-004 | Un `sha256` incorrect bloque l'ouverture du document concerné. |
+| PF-005 | Un lien vers un document absent est signalé et n'est pas ignoré silencieusement. |
+| PF-006 | Une modification d'un document lié ne change pas la géométrie du nœud de composition. |
+| PF-007 | Un déplacement du nœud de composition ne modifie pas le document lié. |
+| PF-008 | Une majeure inconnue n'est jamais réécrite en silence. |
+| PF-009 | L'export A4 300 DPI et 1080 × 1350 produit des fichiers non vides et un rapport de pertes. |
+| PF-010 | Le conteneur ne contient aucun chemin absolu, secret ou identifiant de machine. |
+
+## 9. Questions ouvertes
+
+- **Compression** : `store` pour les documents natifs est simple mais gonfle les projets contenant des PNG déjà compressés ; mesurer avant d'ajouter du `deflate` sélectif.
+- **Aperçus** : conserver les aperçus dans le conteneur (poids) ou les régénérer (temps) ? La version 1 les conserve pour l'ouverture hors ligne.
+- **Liens vectoriels** : aperçu raster en version 1 ; faut-il importer le SVG dans FigCraft pour préserver le vecteur à l'export ?
+- **Assets partagés** : un asset référencé par plusieurs documents est-il stocké une fois avec déduplication par `sha256` ? Recommandé, à spécifier avec le Resource Management.
+- **Chiffrement et partage** : le conteneur n'est pas chiffré en version 1 ; le stockage Supabase et les URLs signées couvrent la confidentialité en transit et au repos.
