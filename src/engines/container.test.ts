@@ -5,6 +5,7 @@ import {
   ContainerError,
   isSafeEntryName,
   packProject,
+  readManifest,
   sha256Hex,
   unpackProject,
   type ContainerFiles,
@@ -278,6 +279,24 @@ test('les limites de taille sont vérifiées avant décompression', () => {
 
   const bigEntry = unpackProject(packed.bytes, { maxEntryBytes: 4 });
   assert.equal(bigEntry.ok, false);
+});
+
+test('readManifest lit le manifeste même si un document est corrompu', () => {
+  const packed = packProject(fixture(), files());
+  const corrupted = new Uint8Array(packed.bytes);
+  const at = indexOf(corrupted, new TextEncoder().encode('pcraft-native-document-v1'));
+  assert.notEqual(at, -1);
+  corrupted[at] = 'X'.charCodeAt(0);
+
+  const read = readManifest(corrupted);
+  assert.equal(read.ok, true, read.ok ? '' : read.errors.join(' ; '));
+  if (read.ok) {
+    assert.equal(read.manifest.title, 'Affiche concert');
+    assert.equal(read.schemaVersion, 1);
+  }
+
+  const notAZip = readManifest(new TextEncoder().encode('pas une archive'));
+  assert.equal(notAZip.ok, false);
 });
 
 function indexOf(haystack: Uint8Array, needle: Uint8Array): number {
