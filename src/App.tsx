@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon, MiracraftSprite } from './miracraft-icons'
 import { StudioWorkspace } from './workspace/StudioWorkspace'
+import { ProjectContainerPanel } from './components/ui/ProjectContainerPanel'
 import { createWorkspaceDocument, getWorkspaceDocuments, subscribeWorkspaceDocuments } from './workspace/repository'
 import './miracraft.css'
 
@@ -220,6 +221,7 @@ export function App() {
           {currentView === 'projects' && <div data-view="projects">
             <div className="page-head"><h1 id="h-projects" tabIndex={-1} ref={titleRef}>Projets</h1><p>Vos créations Brand et Graphic restent réunies dans un même projet.</p><button type="button" className="btn primary" onClick={createLocalProject}><Icon name="plus" />Créer un projet</button></div>
             <div className="grid">{workspaceProjects.map((project) => <a key={project.id} className="card" href={`#/studio/brand?project=${encodeURIComponent(project.id)}`}><div className="thumb"><span className="badge">Démonstration locale</span><Icon name="brand" /></div><div className="card-body"><div className="card-title">{project.title}</div><div className="card-meta">Enregistré sur cet appareil · {project.pages.length} pages</div></div></a>)}</div>
+            <ProjectContainerPanel />
           </div>}
           {currentView === 'studios' && <div data-view="studios"><div className="page-head"><h1 id="h-studios" tabIndex={-1} ref={titleRef}>Studios</h1><p>Chaque studio a ses propres outils. Brand et Graphic partagent le même espace d’édition.</p></div>
             <div className="studio-grid" id="studioGrid">{studios.map((item) => { const count = recentByStudio[item.id] ?? 0; return <a key={item.id} className="studio" href={item.status === 'ready' ? `#/studio/${item.id}` : '#'} data-c="StudioCard" onClick={(event) => { if (item.status !== 'ready') { event.preventDefault(); notify(`Espace de création ${item.label} — écran non prototypé`) } }}>

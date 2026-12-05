@@ -259,3 +259,19 @@ h1:focus{outline:none}
 .ph{position:absolute;top:0;bottom:0;left:calc(4.5rem + var(--s2) + 38%);width:2px;background:var(--text)}
 @media(max-width:900px){.sv-work{grid-template-columns:auto minmax(0,1fr)}.sv-panel{display:none}}
 @media(max-width:768px){.sv{height:calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b))}.sv-work,.sv-bar,.dock{padding-left:var(--s3);padding-right:var(--s3)}.sv-canvas{padding:var(--s3)}}
+
+/* Conteneur .miracraft — inspection et retéléchargement d'un projet */
+.container-panel{margin-top:32px;padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface-2)}
+.container-panel-head h2{margin:0 0 4px;font-size:var(--fs-lg)}
+.container-panel-hint{margin:0;color:var(--muted);font-size:var(--fs-sm)}
+.container-panel-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.container-panel-note{margin:14px 0 0;color:var(--muted);font-size:var(--fs-sm)}
+.container-panel-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:var(--fs-sm)}
+.container-panel-table th{text-align:left;font-weight:500;color:var(--muted);padding:4px 16px 4px 0;white-space:nowrap;vertical-align:top}
+.container-panel-table td{padding:4px 0;color:var(--text)}
+.container-panel-block{margin-top:14px;font-size:var(--fs-sm)}
+.container-panel-block h3{margin:0 0 4px;font-size:var(--fs-sm);font-weight:600}
+.container-panel-block ul{margin:0;padding-left:18px;color:var(--muted)}
+.container-panel-files{margin:14px 0 0;padding-left:18px;font-size:var(--fs-xs);color:var(--faint)}
+.container-badge{padding:1px 8px;border-radius:var(--r-pill);background:var(--line-strong);color:var(--text);font-size:var(--fs-xs)}
+.container-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

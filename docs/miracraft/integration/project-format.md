@@ -1,7 +1,7 @@
 # Format de projet .miracraft
 
 **Version de schéma :** 1
-**Statut :** Retenu par ADR-031 ; conteneur (`src/engines/container.ts`) et stockage local (`src/engines/project-store.ts`) implémentés et testés ; adaptateur Supabase et interface à faire
+**Statut :** Retenu par ADR-031 ; conteneur, stockage local et ouverture/retéléchargement dans l'interface implémentés et testés ; édition par moteur et adaptateur Supabase à faire
 **Propriétaire :** MIRACraft
 **Portée :** conteneur de projet, manifeste, liens entre documents natifs. Les schémas internes `.figcraft`, `.pcraft` et `.vectorcraft` restent la propriété de leurs moteurs.
 
@@ -196,6 +196,7 @@ Un export ne modifie jamais les documents sources ; il travaille sur une copie d
 | Compression | `fflate` : `deflate` pour `manifest.json`, `store` pour les documents natifs et les aperçus |
 | Empreintes | SHA-256 synchrone sans dépendance, identique dans le navigateur et sous Node |
 | Stockage | `src/engines/project-store.ts` — `FileProjectStore` (disque), `MemoryProjectStore` (mémoire) |
+| Application | `src/engines/project-file.ts` (`openProjectContainer`, `saveProjectContainer`, `describeProject`) et panneau « Conteneur .miracraft » dans la vue Projets |
 | Tests | `src/engines/container.test.ts` (15) et `src/engines/project-store.test.ts` (10), `node --test` |
 
 **Décisions d'implémentation.**
@@ -245,6 +246,19 @@ après le renommage pour rendre l'opération durable.
 | Confinement | `projectId` validé (`prj_[A-Za-z0-9-]{4,64}`), aucun chemin hors racine | `projectId est validé et ne peut pas sortir du répertoire` |
 | Majeure inconnue | chargement en `readOnly`, écriture refusée | `un conteneur d'une majeure inconnue se charge en lecture seule et ne se réécrit pas` |
 
-**Non couvert à ce stade :** adaptateur Supabase (stockage objet + verrou en base), interface
-d'ouverture/sauvegarde, régénération des aperçus, création des liens depuis l'interface,
-déduplication des assets partagés (§9).
+### 10.2 Ouverture dans l'application
+
+La vue Projets expose un panneau « Conteneur .miracraft » : l'utilisateur choisit un fichier, le
+conteneur est validé (manifeste, chemins, empreintes) puis résumé — titre, canvas, moteurs,
+documents, liens, assets, aperçus, date — avec la liste des entrées et les avertissements. Le
+retéléchargement réécrit le conteneur à l'identique : c'est PF-001 rendu visible dans l'interface.
+
+Deux limites assumées à ce stade :
+
+- aucune édition : le navigateur n'héberge pas encore de moteur, donc un projet ouvert ne peut pas
+  être modifié dans l'application ;
+- un conteneur d'une majeure inconnue s'affiche en lecture seule, sans bouton de téléchargement.
+
+**Non couvert à ce stade :** adaptateur Supabase (stockage objet + verrou en base), édition des
+documents via le gateway dans l'application, régénération des aperçus, création des liens depuis
+l'interface, déduplication des assets partagés (§9).
