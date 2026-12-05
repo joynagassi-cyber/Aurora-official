@@ -275,6 +275,11 @@ Prochaine étape recommandée : créer un crate `mira-engine-figcraft` dans le w
 
 ## 11. Gateway natif — validation
 
+> **Mise à jour (session 2).** Ce crate avait été construit hors dépôt et a été perdu avec le
+> conteneur. Il a été réécrit et **versionné** dans `engines/mira-engine-figcraft`, avec ses tests
+> de contrat et son binaire stdio ; voir `engine-gateway.md` §11 pour l'état réel. Les chiffres
+> ci-dessous sont ceux de la version d'origine.
+
 Le crate `mira-engine-figcraft` a été construit hors du dépôt MIRACraft, avec :
 
 - les 9 opérations du contrat 1.0.0 ;

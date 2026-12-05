@@ -1,7 +1,7 @@
 # MiraEngineGateway — contrat commun des trois moteurs
 
 **Version du contrat :** 1.0.0
-**Statut :** Retenu par ADR-031 ; implémentation native validée par POC, transport Web non validé
+**Statut :** Retenu par ADR-031 ; implémentation de référence versionnée dans `engines/mira-engine-figcraft` (§11), transport Web non validé
 **Propriétaire :** MIRACraft
 **Portée :** frontière entre l'expérience MIRACraft et les moteurs FigCraft, PhotoCraft et VectorCraft. Ce document ne décrit pas les modèles internes des moteurs.
 
@@ -164,3 +164,36 @@ Un échec de commande ne doit pas laisser le document dans un état partiel. Le 
 - **Commandes exposées** : sous-ensemble produit stable ou accès direct aux commandes FigCraft ? La recommandation est un sous-ensemble curaté, versionné et testé.
 - **Sessions** : un worker par document ou par moteur avec plusieurs sessions ? À trancher sur les mesures de mémoire.
 - **Aperçus** : format et profil par défaut (sRGB, PNG), cache et invalidation à définir avec le stockage Supabase.
+
+## 11. Implémentation de référence — FigCraft
+
+| Élément | Valeur |
+|---|---|
+| Crate | `engines/mira-engine-figcraft` (`mira-engine-figcraft 0.1.0`) |
+| Moteur | `figcraft-engine 0.19.0`, commit `113ad665e38b` |
+| Contrat | 1.0.0, les neuf opérations du §4 |
+| Commandes exposées | 24, curatées dans `src/commands.rs` |
+| Transport | bibliothèque Rust + binaire JSON lignes (`mira-engine-figcraft-stdio`) |
+| Tests | 13 unitaires + 12 de contrat, tous verts |
+
+Les dix critères du §9 sont couverts par un test nommé d'après son identifiant (`tests/contract.rs`),
+exécutés contre le vrai moteur, plus un parcours complet
+`create → edit → inspect → preview → export → réouverture → import`.
+
+**Identifiants opaques.** Les nœuds sortent sous la forme `n42` et c'est la seule forme acceptée
+en entrée : le gateway traduit toute chaîne de cette forme, à n'importe quelle profondeur des
+`params`, en identifiant interne avant d'appeler le moteur. Aucun `NodeId`, pointeur ou structure
+serde de FigCraft n'apparaît dans le JSON (GW-007).
+
+**Écarts assumés par rapport à la lettre du contrat 1.0 :**
+
+| Point | Décision | Raison |
+|---|---|---|
+| `undoGroup` | accepté puis ignoré, avec warning | l'historique est local au moteur ; inventer un groupe donnerait une fausse garantie |
+| `BlobRef` de type `project-path` | refusé en `UNSUPPORTED_OPERATION` | le moteur ne lit pas le système de fichiers (§8) |
+| `export_asset` multi-pages | refusé en `UNSUPPORTED_OPERATION` | le contrat ne définit pas le regroupement ; une page par appel |
+| `import_asset` | renvoie les octets et les métadonnées, ne les stocke pas | le contrat attribue le stockage à MIRACraft (§4) |
+| Profil couleur | sRGB et Display-P3 seulement, sinon warning + sRGB | c'est tout ce que FigCraft sait faire |
+
+**Non couvert à ce stade :** transport Web (module WASM et chargement des polices en navigateur),
+journal de projet, export inter-moteurs, profil release et mesures de taille du module.
