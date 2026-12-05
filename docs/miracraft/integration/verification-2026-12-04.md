@@ -51,7 +51,7 @@ Le prototype actuel n'est donc pas une base d'intégration des trois moteurs ; i
 
 ## 4. Points non vérifiés
 
-- Compilation des trois moteurs aux commits épinglés avec la toolchain 1.95 et l'édition 2024 — **fait pour FigCraft seul**, voir `poc/FIGCRAFT-HEADLESS-POC.md`.
+- Compilation des trois moteurs aux commits épinglés avec la toolchain 1.95 et l'édition 2024 — **fait pour FigCraft seul**, voir `poc/FIGCRAFT-HEADLESS-POC.md`. Le build a été **reproduit sur un clone neuf** le 2026-12-04 (session 2) : mêmes versions, mêmes résultats, mesures refaites en §12 du rapport.
 - Existence ou coût de bindings moteur headless pour PhotoCraft et VectorCraft.
 - Comportement réel des trois modules WASM dans un même navigateur (mémoire, GPU, polices).
 - Fidélité de composition d'un aperçu raster/vectoriel dans FigCraft et à l'export.
@@ -64,3 +64,5 @@ Le prototype actuel n'est donc pas une base d'intégration des trois moteurs ; i
 La décision est cohérente avec les dépôts upstream et techniquement plausible. Les deux risques qui peuvent invalider le calendrier sont les bindings moteur headless de PhotoCraft/VectorCraft et l'orchestration de l'export inter-moteurs. Ils doivent être traités comme des preuves de faisabilité avant toute promesse de livraison.
 
 Le POC headless FigCraft a depuis apporté la preuve du socle : `figcraft-engine` compile et fonctionne sans egui, avec création, sauvegarde, réouverture et exports PNG/SVG/PDF. Décision du POC : **GO WITH RESERVES**. Les réserves portent sur les patchs Cargo, les polices, l'API interne non stable et le poids du build.
+
+Le rejeu du 2026-12-04 (session 2) a reproduit ce résultat sur un clone neuf et réduit la réserve de poids : `CARGO_PROFILE_DEV_DEBUG=0` ramène la cible de 10 Go à 2,1 Go, et les artefacts sont déterministes (SHA-256 identiques sur deux exécutions). La réserve sur le texte PDF non sélectionnable est close : `pypdf` extrait le texte des PDF produits. Le code de l'hôte de preuve est désormais versionné dans `tools/figcraft-poc/` ; seul le crate gateway reste à réécrire.
