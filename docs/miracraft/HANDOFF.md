@@ -16,16 +16,14 @@ React/TypeScript dont le moteur de composition est FigCraft (Rust). Réponds en 
    avec CARGO_PROFILE_DEV_DEBUG=0, -j 2, CARGO_TARGET_DIR=../../../engines/figcraft/target.
    Détails et pièges : HANDOFF.md §2 et §7.
 
-État : gateway, conteneur .miracraft, stockage local, stockage Supabase et panneau d'ouverture
-dans l'interface sont livrés et testés. Rien ne fonctionne encore dans le navigateur côté moteur
-(pas de transport WASM) : on ouvre, inspecte et retélécharge un projet, on ne l'édite pas.
+État : gateway, conteneur .miracraft, stockage local, stockage Supabase (migration appliquée et
+aller-retour réel vérifié) et panneau d'ouverture dans l'interface sont livrés et testés. Rien ne
+fonctionne encore dans le navigateur côté moteur (pas de transport WASM) : on ouvre, inspecte et
+retélécharge un projet, on ne l'édite pas.
 
-Tâche immédiate : rendre le stockage Supabase réellement vérifié.
-- Projet Supabase : frhwxttcziluwwnnptnr (il répond, mais le jeton de l'environnement reçoit 403).
-- La migration supabase/migrations/20261205120000_miracraft_projects.sql n'a jamais été appliquée.
-- Ne touche JAMAIS au projet hhgovvrnalibhgpakswi : c'est une application de production sans rapport.
-- Si tu n'as pas les droits : ne bricole pas de contournement, demande-moi la clé ou applique
-  la migration avec moi, et livre en attendant ce qui est vérifiable sans la base.
+Prochaine étape ouverte : voir §5. Le stockage Supabase n'est plus une inconnue : migration appliquée
+sur `frhwxttcziluwwnnptnr`, 18 contrôles réels verts. Détails et rejeu : §6 et
+[`integration/supabase-projects.md`](integration/supabase-projects.md).
 
 Règles : une branche feat/* par jalon, merge --no-ff sur main, push immédiat (le conteneur peut
 être détruit à tout moment), tests + lint + build + docs verts avant chaque merge. Toute
@@ -86,6 +84,7 @@ de craft-libs, sinon `craft-pdf` échoue.
 | `src/engines/supabase-backend.ts` | Mapping PostgREST/Storage, types structurels (aucune dépendance au paquet) |
 | `src/engines/project-file.ts` | Ouverture/retéléchargement d'un fichier `.miracraft` côté navigateur |
 | `src/components/ui/ProjectContainerPanel.tsx` | Panneau d'inspection dans la vue Projets |
+| `scripts/verify-supabase.mjs` | Aller-retour réel contre une instance Supabase (18 contrôles) |
 | `engines/mira-engine-figcraft/` | Gateway Rust (lib + binaire stdio), versionné ici |
 | `supabase/migrations/` | Schéma des projets sur Supabase (RLS + bucket) |
 | `tools/figcraft-poc/` | Hôte de rejeu du POC headless |
@@ -98,7 +97,11 @@ de craft-libs, sinon `craft-pdf` échoue.
   identiques sur deux exécutions.
 - **Conteneur** : 15 tests PF-001..PF-010, sortie reproductible (entrées triées, horodatage figé).
 - **Stockage local** : 10 tests, écriture atomique, reprise après verrou périmé, conflits.
-- **Stockage Supabase** : 12 tests, CAS, adressage par contenu, triple contrôle en lecture.
+- **Stockage Supabase** : 12 tests hors ligne (CAS, adressage par contenu, triple contrôle en
+  lecture) **et 18 contrôles réels** du 2026-12-05 contre `frhwxttcziluwwnnptnr` avec
+  `@supabase/supabase-js` 2.120.0 et une session authentifiée : sauvegarde, relecture à empreinte
+  identique, seconde révision, CAS périmé refusé par la base (ligne inchangée), liste, suppression,
+  RLS anonyme (lecture vide, écriture refusée). Base laissée vide : 0 ligne, 0 objet.
 - **Interface** : panneau d'ouverture vérifié au navigateur sur un conteneur réel de 10 916 octets.
 - **Total** : 76 tests TS, lint 0, build 0, vérificateur docs 0 erreur / 0 lien cassé.
 
@@ -106,31 +109,41 @@ de craft-libs, sinon `craft-pdf` échoue.
 
 À ne pas présenter comme acquis :
 
-- **Aucun aller-retour contre une vraie base Supabase.** L'adaptateur est testé contre un backend
-  en mémoire et un client espion ; la migration n'a jamais été exécutée sur une instance.
+- **Isolation entre deux comptes authentifiés** : les politiques RLS reposent sur
+  `owner = auth.uid()`, mais seul l'écart anonyme / authentifié a été mesuré.
+- **Aucune authentification dans l'application** : `VITE_SUPABASE_*` n'est pas branché, le stockage
+  cloud n'est pas accessible depuis l'interface.
 - **Aucun moteur dans le navigateur** : pas de transport WASM. L'application ouvre, inspecte et
   retélécharge un projet, mais ne l'édite pas.
 - PhotoCraft et VectorCraft n'ont aucune liaison headless.
 - Undo atomique multi-moteurs, export inter-moteurs, polices en WASM, profil release : non traités.
 
-## 6. Chantier ouvert immédiat : Supabase
+## 6. Supabase (fait le 2026-12-05)
 
-Le projet `frhwxttcziluwwnnptnr` existe et répond (HTTP 401 sur `/rest/v1/`), mais le jeton
-`SUPABASE_ACCESS_TOKEN` de l'environnement renvoie **403** dessus : il appartient à un autre compte
-(il ne voit que `hhgovvrnalibhgpakswi`, « Lumina-project », qui est une application de production
-sans rapport — **ne rien y écrire**).
+Le projet `frhwxttcziluwwnnptnr` porte la migration
+`supabase/migrations/20261205163858_miracraft_projects.sql`, enregistrée sous la version
+`20261205163858`. Contrôles : table vide, bucket `miracraft-projects` privé, 4 politiques sur la
+table et 4 sur `storage.objects`.
 
-Prochaine étape, dans cet ordre :
+Rejeu de l'aller-retour réel :
 
-1. appliquer `supabase/migrations/20261205120000_miracraft_projects.sql` (SQL Editor du dashboard) ;
-2. contrôler : table vide, bucket privé, 4 politiques sur la table + 4 sur `storage.objects` ;
-3. faire tourner un aller-retour réel (sauvegarde, relecture, conflit, `list`, suppression) avec un
-   vrai client `@supabase/supabase-js` et une session authentifiée — les politiques RLS supposent
-   `auth.uid()`, donc une clé anonyme ne suffit pas pour écrire ;
-4. brancher l'application : `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`, puis
-   `new SupabaseProjectStore(createSupabaseBackend(createClient(...)))`.
+```bash
+SUPABASE_URL=https://frhwxttcziluwwnnptnr.supabase.co \
+SUPABASE_ANON_KEY=<clé publishable> \
+SUPABASE_TEST_EMAIL=miracraft-verify@miracraft.dev \
+SUPABASE_TEST_PASSWORD=<mot de passe local> \
+npm run verify:supabase
+```
 
-Détails et requêtes de contrôle : [`integration/supabase-projects.md`](integration/supabase-projects.md) §6.
+Sans ces variables, la commande affiche `SKIP` et sort en 0. Le mot de passe du compte de test
+n'est pas versionné. Recette de création du compte et détails :
+[`integration/supabase-projects.md`](integration/supabase-projects.md) §6.3.
+
+**Ne jamais écrire dans `hhgovvrnalibhgpakswi`** (« Lumina-project »), application de production
+sans rapport, même si un jeton ambiant y donne accès.
+
+Reste à faire : brancher l'authentification et `SupabaseProjectStore` dans l'interface (§6.4 du
+document d'intégration).
 
 ## 7. Pièges
 
@@ -163,9 +176,14 @@ Détails et requêtes de contrôle : [`integration/supabase-projects.md`](integr
 - Toute affirmation de progrès doit s'appuyer sur une exécution réelle, pas sur une relecture.
 - Ne jamais écrire dans un projet Supabase qui n'appartient pas à MIRACraft.
 
-## 9. Critères de sortie de l'étape en cours
+## 9. Étape Supabase : critères atteints
 
-- La migration est appliquée et les quatre contrôles SQL sont conformes.
-- Un aller-retour réel sauvegarde puis relit un conteneur dont l'empreinte est identique.
-- Une seconde écriture avec un jeton périmé est refusée par la base, ligne inchangée.
-- Les 76 tests restent verts et la documentation reflète l'état vérifié.
+- Migration appliquée sur `frhwxttcziluwwnnptnr` (version `20261205163858`) et quatre contrôles SQL
+  conformes : table vide, bucket privé, 4 politiques table, 4 politiques objets.
+- Aller-retour réel : sauvegarde puis relecture d'un conteneur à empreinte SHA-256 identique.
+- Seconde écriture avec un jeton périmé refusée par la base, ligne inchangée.
+- 18/18 contrôles de `npm run verify:supabase` verts ; base laissée vide (0 ligne, 0 objet).
+- Les 76 tests restent verts, lint/build/docs verts, documentation mise à jour.
+
+Reste ouvert : brancher l'authentification et le stockage cloud dans l'interface (§6.4), puis le
+transport WASM (§5).
