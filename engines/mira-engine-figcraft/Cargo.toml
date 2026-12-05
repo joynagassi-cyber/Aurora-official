@@ -1,0 +1,33 @@
+[package]
+name = "mira-engine-figcraft"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[lib]
+name = "mira_engine_figcraft"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mira-engine-figcraft-stdio"
+path = "src/bin/gateway_stdio.rs"
+
+[workspace]
+
+# Clone FigCraft au commit épinglé, à côté du dépôt : <workspace>/engines/figcraft
+[dependencies]
+figcraft-engine = { path = "../../../engines/figcraft/crates/engine" }
+figcraft-format = { path = "../../../engines/figcraft/crates/format" }
+figcraft-render = { path = "../../../engines/figcraft/crates/render" }
+figcraft-svg = { path = "../../../engines/figcraft/crates/svg" }
+figcraft-text = { path = "../../../engines/figcraft/crates/text" }
+figcraft-doc = { path = "../../../engines/figcraft/crates/doc" }
+serde_json = "1"
+base64 = "0.22"
+sha2 = "0.10"
+
+# Un crate hors du workspace FigCraft ne voit pas ses [patch.crates-io] : craft-pdf
+# exige le krilla vendu par craft-libs (réserve R1 du rapport POC).
+[patch.crates-io]
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "d45308b704a4c60e3538c38294b911ba6fa514f0" }
