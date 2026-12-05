@@ -106,10 +106,7 @@ Exemples de traitements dérivés, à calibrer visuellement :
 Ces opacités sont des valeurs de travail et doivent être testées sur les écrans réels. Elles ne constituent pas des couleurs chromatiques supplémentaires.
 
 ### 4.3. Thème clair
-
-La validation du fond OLED concerne le thème sombre. Elle ne signifie pas que l'utilisateur a déjà demandé la suppression définitive d'un éventuel thème clair.
-
-Le thème clair complet reste **à décider**. En revanche, la variante de bouton claire peut être utilisée dans l'interface sombre lorsque le contexte le justifie. Cette variante de bouton ne doit pas être confondue avec l'existence d'un thème clair global.
+le thème clair existera on pourras jsute swithcer entre le dark et le light.
 
 ## 5. Boutons MIRACraft
 
