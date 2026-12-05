@@ -111,7 +111,15 @@
     "startFromTemplate": "Ou partir d’un modèle",
     "workspaceLabel": "Workspace / Aurora",
     "projectViews": "Affichage des projets",
-    "appHomeLabel": "Aurora, accueil"
+    "appHomeLabel": "Aurora, accueil",
+    "containerTitle": "Conteneur .miracraft",
+    "containerHint": "Ouvrir un projet .miracraft pour vérifier son manifeste, ses empreintes et le retélécharger.",
+    "containerChoose": "Choisir un fichier",
+    "containerDownload": "Télécharger",
+    "containerLoading": "Lecture du conteneur…",
+    "containerErrors": "Erreurs",
+    "containerWarnings": "Avertissements",
+    "containerReadOnly": "lecture seule"
   },
   "en": {
     "create": "Create",
@@ -223,6 +231,14 @@
     "startFromTemplate": "Or start from a template",
     "workspaceLabel": "Workspace / Aurora",
     "projectViews": "Project views",
-    "appHomeLabel": "Aurora, home"
+    "appHomeLabel": "Aurora, home",
+    "containerTitle": ".miracraft container",
+    "containerHint": "Open a .miracraft project to check its manifest and hashes, then download it again.",
+    "containerChoose": "Choose a file",
+    "containerDownload": "Download",
+    "containerLoading": "Reading the container…",
+    "containerErrors": "Errors",
+    "containerWarnings": "Warnings",
+    "containerReadOnly": "read-only"
   }
 }
