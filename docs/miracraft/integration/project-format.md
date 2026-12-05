@@ -1,7 +1,7 @@
 # Format de projet .miracraft
 
 **Version de schéma :** 1
-**Statut :** Retenu par ADR-031 ; conteneur implémenté et testé (`src/engines/container.ts`), couche de stockage et écriture atomique à faire
+**Statut :** Retenu par ADR-031 ; conteneur (`src/engines/container.ts`) et stockage local (`src/engines/project-store.ts`) implémentés et testés ; adaptateur Supabase et interface à faire
 **Propriétaire :** MIRACraft
 **Portée :** conteneur de projet, manifeste, liens entre documents natifs. Les schémas internes `.figcraft`, `.pcraft` et `.vectorcraft` restent la propriété de leurs moteurs.
 
@@ -195,7 +195,8 @@ Un export ne modifie jamais les documents sources ; il travaille sur une copie d
 | Validation | `src/engines/project.ts` (`validateProjectManifest`), réutilisée sans duplication |
 | Compression | `fflate` : `deflate` pour `manifest.json`, `store` pour les documents natifs et les aperçus |
 | Empreintes | SHA-256 synchrone sans dépendance, identique dans le navigateur et sous Node |
-| Tests | `src/engines/container.test.ts`, 14 tests, `node --test` |
+| Stockage | `src/engines/project-store.ts` — `FileProjectStore` (disque), `MemoryProjectStore` (mémoire) |
+| Tests | `src/engines/container.test.ts` (15) et `src/engines/project-store.test.ts` (10), `node --test` |
 
 **Décisions d'implémentation.**
 
@@ -228,6 +229,22 @@ Un export ne modifie jamais les documents sources ; il travaille sur une copie d
 PF-006, PF-007 et PF-009 dépendent des sessions de moteur et des liens dans l'interface : ils
 seront couverts avec le journal de projet et l'orchestration des exports (§7), pas par ce module.
 
-**Non couvert à ce stade :** écriture atomique sur disque, verrou de projet et détection de conflit
-d'écriture (§5), régénération des aperçus, création des liens depuis l'interface, déduplication des
-assets partagés (§9).
+### 10.1 Concurrence et durabilité (§5)
+
+`FileProjectStore.save` sérialise les écrivains avec un verrou `projectId.lock` (création exclusive,
+reprise après `staleLockMs` si le processus détenteur est mort), vérifie la version remplacée, écrit
+dans un fichier temporaire du même répertoire, `fsync`, puis renomme. Le répertoire est synchronisé
+après le renommage pour rendre l'opération durable.
+
+| Règle §5 | Comportement | Test |
+|---|---|---|
+| Écriture concurrente signalée | `expectedUpdatedAt` différent de la version stockée → `CONFLICT` | `une écriture concurrente est signalée, pas écrasée` |
+| Pas de dernier écrivain gagnant | `updatedAt` doit avancer strictement, sinon `CONFLICT` | `updatedAt doit avancer pour qu'une écriture soit acceptée` |
+| Verrou de projet | verrou actif → `LOCKED`, verrou périmé repris | `un verrou actif bloque l'écriture, un verrou périmé est repris` |
+| Écriture atomique | fichier temporaire + `fsync` + renommage, aucun temporaire résiduel | `une écriture refusée laisse le fichier précédent intact et aucun temporaire` |
+| Confinement | `projectId` validé (`prj_[A-Za-z0-9-]{4,64}`), aucun chemin hors racine | `projectId est validé et ne peut pas sortir du répertoire` |
+| Majeure inconnue | chargement en `readOnly`, écriture refusée | `un conteneur d'une majeure inconnue se charge en lecture seule et ne se réécrit pas` |
+
+**Non couvert à ce stade :** adaptateur Supabase (stockage objet + verrou en base), interface
+d'ouverture/sauvegarde, régénération des aperçus, création des liens depuis l'interface,
+déduplication des assets partagés (§9).

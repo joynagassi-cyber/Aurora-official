@@ -43,6 +43,10 @@ export type UnpackResult =
   | { ok: true; manifest: ProjectManifest; files: ContainerFiles; entries: string[]; warnings: string[]; readOnly: boolean }
   | { ok: false; errors: string[] };
 
+export type ManifestRead =
+  | { ok: true; manifest: ProjectManifest; schemaVersion: number }
+  | { ok: false; errors: string[] };
+
 export type UnpackOptions = {
   maxProjectBytes?: number;
   maxEntryBytes?: number;
@@ -221,6 +225,35 @@ export function unpackProject(input: Uint8Array, options: UnpackOptions = {}): U
   }
 
   return { ok: true, manifest, files, entries: names, warnings, readOnly };
+}
+
+/**
+ * Lit le manifeste seul : lister des projets ne doit pas échouer parce qu'un aperçu
+ * est corrompu, et ne doit pas gonfler les documents natifs en mémoire.
+ */
+export function readManifest(input: Uint8Array): ManifestRead {
+  let archive: Record<string, Uint8Array>;
+  try {
+    archive = unzipSync(input, { filter: (file) => file.name === MANIFEST_ENTRY });
+  } catch (error) {
+    return { ok: false, errors: [`archive ZIP illisible : ${(error as Error).message}`] };
+  }
+  const bytes = archive[MANIFEST_ENTRY];
+  if (!bytes) return { ok: false, errors: ['manifest.json absent du conteneur'] };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(new TextDecoder().decode(bytes));
+  } catch (error) {
+    return { ok: false, errors: [`manifest.json illisible : ${(error as Error).message}`] };
+  }
+  const parsed = ProjectManifestSchema.safeParse(raw);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      errors: parsed.error.issues.map((issue) => `${issue.path.join('.') || '<racine>'}: ${issue.message}`),
+    };
+  }
+  return { ok: true, manifest: parsed.data, schemaVersion: parsed.data.schemaVersion };
 }
 
 const K = new Uint32Array([
