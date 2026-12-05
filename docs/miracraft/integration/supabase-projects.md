@@ -54,8 +54,30 @@ objet manquant.
 
 ## 6. Mise en service
 
+### 6.1 Appliquer la migration
+
+La CLI `supabase` n'est pas installée dans l'environnement de développement ; deux chemins.
+
+1. **Éditeur SQL du tableau de bord** (immédiat) : ouvrir
+   `supabase/migrations/20261205120000_miracraft_projects.sql`, coller son contenu dans
+   *SQL Editor* du projet MIRACraft, exécuter. Le script est idempotent
+   (`create table if not exists`, `drop policy if exists`) et peut être rejoué.
+2. **CLI** : `supabase link --project-ref <ref>` puis `supabase db push`.
+
+### 6.2 Vérifier l'application
+
+```sql
+select count(*) from public.miracraft_projects;                 -- 0 au départ
+select id, public from storage.buckets where id = 'miracraft-projects';  -- public = false
+select tablename, count(*) from pg_policies
+ where tablename in ('miracraft_projects', 'objects') group by tablename; -- 4 et 4
+```
+
+### 6.3 Brancher l'application
+
 ```bash
-supabase db push                     # applique supabase/migrations/20261205120000_miracraft_projects.sql
+VITE_SUPABASE_URL=https://<ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<clé publishable>
 ```
 
 ```ts
@@ -63,12 +85,13 @@ import { createClient } from '@supabase/supabase-js';
 import { createSupabaseBackend } from './src/engines/supabase-backend.ts';
 import { SupabaseProjectStore } from './src/engines/project-store-supabase.ts';
 
-const supabase = createClient(url, publishableKey);
+const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
 const store = new SupabaseProjectStore(createSupabaseBackend(supabase));
 ```
 
 `createSupabaseBackend` ne dépend pas du paquet : les types attendus sont structurels (PostgREST
-`from().select().eq().maybeSingle()` et `storage.from().upload/download/remove`).
+`from().select().eq().maybeSingle()` et `storage.from().upload/download/remove`). Les politiques RLS
+supposent une session `authenticated` : sans connexion utilisateur, les lectures reviennent vides.
 
 ## 7. Limites assumées
 
