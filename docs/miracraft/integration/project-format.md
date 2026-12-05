@@ -1,7 +1,7 @@
 # Format de projet .miracraft
 
 **Version de schéma :** 1
-**Statut :** Retenu par ADR-031 ; implémentation non commencée
+**Statut :** Retenu par ADR-031 ; conteneur implémenté et testé (`src/engines/container.ts`), couche de stockage et écriture atomique à faire
 **Propriétaire :** MIRACraft
 **Portée :** conteneur de projet, manifeste, liens entre documents natifs. Les schémas internes `.figcraft`, `.pcraft` et `.vectorcraft` restent la propriété de leurs moteurs.
 
@@ -186,3 +186,48 @@ Un export ne modifie jamais les documents sources ; il travaille sur une copie d
 - **Liens vectoriels** : aperçu raster en version 1 ; faut-il importer le SVG dans FigCraft pour préserver le vecteur à l'export ?
 - **Assets partagés** : un asset référencé par plusieurs documents est-il stocké une fois avec déduplication par `sha256` ? Recommandé, à spécifier avec le Resource Management.
 - **Chiffrement et partage** : le conteneur n'est pas chiffré en version 1 ; le stockage Supabase et les URLs signées couvrent la confidentialité en transit et au repos.
+
+## 10. Implémentation
+
+| Élément | Valeur |
+|---|---|
+| Module | `src/engines/container.ts` — `packProject`, `unpackProject`, `sha256Hex`, `isSafeEntryName` |
+| Validation | `src/engines/project.ts` (`validateProjectManifest`), réutilisée sans duplication |
+| Compression | `fflate` : `deflate` pour `manifest.json`, `store` pour les documents natifs et les aperçus |
+| Empreintes | SHA-256 synchrone sans dépendance, identique dans le navigateur et sous Node |
+| Tests | `src/engines/container.test.ts`, 14 tests, `node --test` |
+
+**Décisions d'implémentation.**
+
+- *Reproductibilité.* L'horodatage des entrées est figé au 1980-01-01 et les entrées sont triées :
+  deux sauvegardes du même projet produisent les mêmes octets, ce qui rend PF-001 vérifiable par
+  comparaison d'empreintes.
+- *Contrôle avant décompression.* Les noms, le nombre d'entrées et la taille déclarée de chaque
+  entrée sont filtrés pendant la lecture de l'archive : une entrée `../` ou surdimensionnée est
+  refusée avant d'être gonflée en mémoire.
+- *Intégrité aux deux sens.* `packProject` refuse d'écrire un conteneur dont une empreinte ou une
+  taille ne correspond pas aux octets fournis ; `unpackProject` refuse d'ouvrir un conteneur dont
+  une entrée ne correspond pas au manifeste.
+- *Majeure inconnue.* L'ouverture réussit en `readOnly: true` quand la seule anomalie est la
+  version de schéma ; `packProject` refuse alors la réécriture (PF-008).
+- *Module pur.* Aucune dépendance au système de fichiers : l'écriture atomique (fichier temporaire
+  puis renommage) et le stockage relèvent de la couche appelante.
+
+**Couverture des critères d'acceptation.**
+
+| Critère | Test |
+|---|---|
+| PF-001 ouverture/sauvegarde/réouverture identiques | `PF-001 : un conteneur valide se sauvegarde et se rouvre à l'identique`, `PF-001 : deux sauvegardes…` |
+| PF-002 composition absente ou double | `PF-002 : zéro ou deux compositions sont refusées` |
+| PF-003 chemin absolu ou remontant | `PF-003 : chemins absolus et remontants refusés avant lecture`, `PF-003 : noms d'entrée non ASCII ou inversés refusés` |
+| PF-004 empreinte incorrecte | `PF-004 : une empreinte ou une taille incorrecte bloque l'ouverture` (+ variante taille) |
+| PF-005 lien orphelin | `PF-005 : un lien orphelin est signalé, pas ignoré` |
+| PF-008 majeure inconnue | `PF-008 : une majeure inconnue s'ouvre en lecture seule et ne se réécrit pas` |
+| PF-010 aucun chemin absolu | `PF-010 : le conteneur ne contient que des chemins relatifs ASCII` |
+
+PF-006, PF-007 et PF-009 dépendent des sessions de moteur et des liens dans l'interface : ils
+seront couverts avec le journal de projet et l'orchestration des exports (§7), pas par ce module.
+
+**Non couvert à ce stade :** écriture atomique sur disque, verrou de projet et détection de conflit
+d'écriture (§5), régénération des aperçus, création des liens depuis l'interface, déduplication des
+assets partagés (§9).
