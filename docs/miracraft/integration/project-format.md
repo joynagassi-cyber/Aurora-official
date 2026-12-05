@@ -197,7 +197,7 @@ Un export ne modifie jamais les documents sources ; il travaille sur une copie d
 | Empreintes | SHA-256 synchrone sans dépendance, identique dans le navigateur et sous Node |
 | Stockage | `src/engines/project-store.ts` — `FileProjectStore` (disque), `MemoryProjectStore` (mémoire) |
 | Application | `src/engines/project-file.ts` (`openProjectContainer`, `saveProjectContainer`, `describeProject`) et panneau « Conteneur .miracraft » dans la vue Projets |
-| Cloud | `src/engines/project-store-supabase.ts` + `src/engines/supabase-backend.ts`, migration `supabase/migrations/20261205120000_miracraft_projects.sql` — voir [supabase-projects.md](supabase-projects.md) |
+| Cloud | `src/engines/project-store-supabase.ts` + `src/engines/supabase-backend.ts`, migration `supabase/migrations/20261205163858_miracraft_projects.sql` — voir [supabase-projects.md](supabase-projects.md) |
 | Tests | `src/engines/container.test.ts` (15) et `src/engines/project-store.test.ts` (10), `node --test` |
 
 **Décisions d'implémentation.**

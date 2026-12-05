@@ -13,7 +13,8 @@
     "start": "node --env-file-if-exists=.env.local server/index.mjs",
     "test": "node --test",
     "lint": "eslint .",
-    "check:registry": "node scripts/check-registry.mjs"
+    "check:registry": "node scripts/check-registry.mjs",
+    "verify:supabase": "node scripts/verify-supabase.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "3.0.145",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.16.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
