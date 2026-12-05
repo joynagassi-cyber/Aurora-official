@@ -1,5 +1,38 @@
 # Briefing agent — reprendre MIRACraft
 
+## 0. Prompt de reprise (à coller dans une nouvelle session)
+
+```text
+Tu reprends MIRACraft (https://github.com/joynagassi-cyber/MIRACraft), suite créative web
+React/TypeScript dont le moteur de composition est FigCraft (Rust). Réponds en français.
+
+1. Clone le dépôt et lis docs/miracraft/HANDOFF.md en entier : c'est le briefing de passation.
+2. Installe et vérifie AVANT de coder : npm install (pas npm ci), puis npm test (76 tests),
+   npm run lint, npm run build, npm run check:registry, et
+   python3 docs/miracraft/architecture/v1.7/tools/verify_docs_v1_7.py.
+   Si un de ces contrôles échoue, répare-le d'abord et dis-le-moi.
+3. Le moteur Rust vit HORS du dépôt : clone joynagassi-cyber/miracraft-figcraft au commit
+   113ad665e38b dans <workspace>/engines/figcraft, puis construis engines/mira-engine-figcraft
+   avec CARGO_PROFILE_DEV_DEBUG=0, -j 2, CARGO_TARGET_DIR=../../../engines/figcraft/target.
+   Détails et pièges : HANDOFF.md §2 et §7.
+
+État : gateway, conteneur .miracraft, stockage local, stockage Supabase et panneau d'ouverture
+dans l'interface sont livrés et testés. Rien ne fonctionne encore dans le navigateur côté moteur
+(pas de transport WASM) : on ouvre, inspecte et retélécharge un projet, on ne l'édite pas.
+
+Tâche immédiate : rendre le stockage Supabase réellement vérifié.
+- Projet Supabase : frhwxttcziluwwnnptnr (il répond, mais le jeton de l'environnement reçoit 403).
+- La migration supabase/migrations/20261205120000_miracraft_projects.sql n'a jamais été appliquée.
+- Ne touche JAMAIS au projet hhgovvrnalibhgpakswi : c'est une application de production sans rapport.
+- Si tu n'as pas les droits : ne bricole pas de contournement, demande-moi la clé ou applique
+  la migration avec moi, et livre en attendant ce qui est vérifiable sans la base.
+
+Règles : une branche feat/* par jalon, merge --no-ff sur main, push immédiat (le conteneur peut
+être détruit à tout moment), tests + lint + build + docs verts avant chaque merge. Toute
+affirmation de progrès doit s'appuyer sur une exécution réelle. Ne présente jamais comme prouvé
+ce que HANDOFF.md §5 liste comme non prouvé.
+```
+
 Document de passation. Il décrit l'état **réel** du dépôt au 2026-12-05, ce qui est prouvé,
 ce qui ne l'est pas, et les pièges qui coûtent du temps quand on les découvre en route.
 
