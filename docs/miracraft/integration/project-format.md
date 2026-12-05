@@ -197,6 +197,7 @@ Un export ne modifie jamais les documents sources ; il travaille sur une copie d
 | Empreintes | SHA-256 synchrone sans dépendance, identique dans le navigateur et sous Node |
 | Stockage | `src/engines/project-store.ts` — `FileProjectStore` (disque), `MemoryProjectStore` (mémoire) |
 | Application | `src/engines/project-file.ts` (`openProjectContainer`, `saveProjectContainer`, `describeProject`) et panneau « Conteneur .miracraft » dans la vue Projets |
+| Cloud | `src/engines/project-store-supabase.ts` + `src/engines/supabase-backend.ts`, migration `supabase/migrations/20261205120000_miracraft_projects.sql` — voir [supabase-projects.md](supabase-projects.md) |
 | Tests | `src/engines/container.test.ts` (15) et `src/engines/project-store.test.ts` (10), `node --test` |
 
 **Décisions d'implémentation.**
@@ -259,6 +260,14 @@ Deux limites assumées à ce stade :
   être modifié dans l'application ;
 - un conteneur d'une majeure inconnue s'affiche en lecture seule, sans bouton de téléchargement.
 
-**Non couvert à ce stade :** adaptateur Supabase (stockage objet + verrou en base), édition des
-documents via le gateway dans l'application, régénération des aperçus, création des liens depuis
-l'interface, déduplication des assets partagés (§9).
+### 10.3 Stockage cloud
+
+`SupabaseProjectStore` implémente le même contrat que le stockage local, mais le verrou de fichier
+est remplacé par un compare-and-swap sur la ligne (`id` + `updated_at`) : c'est la base qui arbitre
+les écritures concurrentes. Les conteneurs sont stockés dans un bucket privé, nommés par leur
+empreinte, ce qui rend les objets immuables et l'envoi idempotent. Détails, schéma et mise en
+service : [supabase-projects.md](supabase-projects.md).
+
+**Non couvert à ce stade :** application de la migration à une instance réelle et authentification
+dans l'application, édition des documents via le gateway dans le navigateur, régénération des
+aperçus, création des liens depuis l'interface, déduplication des assets partagés (§9).
